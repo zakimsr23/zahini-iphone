@@ -103,7 +103,9 @@
     version: () => 'web-1.0.0',
   };
   window.zlic = async (name, arg) => {
-    if (!Object.hasOwn(api, name)) return { err: 'forbidden' };
+    if (!Object.prototype.hasOwnProperty.call(api, name)) return { err: 'forbidden' }; // compatible anciens iOS
     try { return { ok: await api[name](arg) }; } catch (e) { return { err: e.code || 'error' }; }
   };
+  // Si un bouton ne réagit pas sur un ancien iPhone, afficher l'erreur au lieu de ne rien faire.
+  window.addEventListener('unhandledrejection', e => { try { const m = (e.reason && (e.reason.message || e.reason)) + ''; if (!/badKey|badCode/.test(m)) alert('Zahini - erreur : ' + m); } catch {} });
 })();
