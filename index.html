@@ -1,0 +1,1925 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Zahini">
+<meta name="theme-color" content="#0b0b12">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Zahini — Gestion DJ</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M20 20H44L20 44H44' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0d0f14;--panel:#161a22;--panel2:#1d222c;--line:#2a303c;--text:#e8ebf1;--muted:#8a93a6;
+  --accent:#8b5cf6;--accent2:#22d3ee;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--radius:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Segoe UI",system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button{font:inherit;cursor:pointer}
+input,select,textarea{font:inherit;color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+.hidden{display:none!important}
+
+/* LOGIN */
+#login{position:fixed;inset:0;overflow-x:hidden;overflow-y:auto;background:#07080c;transition:opacity .6s,transform .6s;z-index:10}
+#login.out{opacity:0;transform:scale(1.04);pointer-events:none}
+#login::before{content:"";position:absolute;width:900px;height:900px;left:-250px;top:-350px;border-radius:50%;
+  background:radial-gradient(circle,#8b5cf640 0,transparent 60%);animation:float 14s ease-in-out infinite}
+#login::after{content:"";position:absolute;width:800px;height:800px;right:-250px;bottom:-300px;border-radius:50%;
+  background:radial-gradient(circle,#22d3ee30 0,transparent 60%);animation:float 18s ease-in-out infinite reverse}
+@keyframes float{50%{transform:translate(80px,60px)}}
+#viz{position:absolute;left:0;right:0;bottom:0;width:100%;height:42vh;opacity:.55;pointer-events:none;z-index:1}
+#viz{position:fixed}
+.lg-wrap{position:relative;z-index:2;min-height:100%;display:grid;grid-template-columns:1.1fr 1fr;align-items:center;max-width:1180px;margin:auto;padding:30px 40px;gap:60px}
+.lg-brand{animation:rise .8s ease both}
+.lg-brand .big{width:96px;height:96px;filter:drop-shadow(0 12px 30px #8b5cf688)}
+.lg-brand h1{font-size:64px;font-weight:800;letter-spacing:-2px;margin:18px 0 0;line-height:1;
+  background:linear-gradient(90deg,#fff 30%,#c4b5fd 60%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lg-brand .ar{font-size:22px;color:#a5b4fc;margin-top:6px;font-family:"Segoe UI",Tahoma,sans-serif}
+.lg-brand .tag{color:var(--muted);font-size:17px;margin:18px 0 30px;max-width:440px;line-height:1.5}
+.feat{display:flex;align-items:center;gap:14px;margin-bottom:14px;color:#cbd2e0}
+.feat i{font-style:normal;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:#ffffff0d;border:1px solid #ffffff14}
+.lg-card{position:relative;width:100%;max-width:410px;justify-self:end;padding:34px 32px 26px;border-radius:24px;
+  background:linear-gradient(160deg,#1b1f2bcc,#11141bcc);backdrop-filter:blur(20px);border:1px solid #ffffff17;
+  box-shadow:0 30px 80px #000a,inset 0 1px 0 #ffffff12;animation:rise .8s .15s ease both}
+.lg-card::before{content:"";position:absolute;inset:-1px;border-radius:24px;padding:1px;pointer-events:none;
+  background:linear-gradient(140deg,#8b5cf6aa,transparent 40%,transparent 60%,#22d3ee88);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+.lg-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}
+.lg-clock{text-align:right}.lg-clock b{font-size:22px;font-weight:600;display:block;font-variant-numeric:tabular-nums}.lg-clock span{font-size:12px;color:var(--muted)}
+.avatar{position:relative;width:58px;height:58px}
+.avatar svg{width:58px;height:58px;position:relative;z-index:1}
+.avatar .ring{position:absolute;inset:-7px;border-radius:22px;border:2px solid transparent;border-top-color:#8b5cf6;border-right-color:#22d3ee;animation:spin 3s linear infinite;opacity:.8}
+.lg-card.busy .avatar .ring{animation-duration:.6s}
+.lg-card.ok .avatar .ring{border-color:var(--ok);animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.lg-card h2{font-size:24px;margin-bottom:6px}
+.lg-card p#loginMsg{color:var(--muted);font-size:14px;margin-bottom:22px}
+.field{position:relative;margin-bottom:12px}
+.field svg.ic{position:absolute;inset-inline-start:14px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted);transition:.2s}
+.field input{height:52px;padding:0;padding-inline:44px 48px;font-size:16px;border-radius:12px;background:#0b0d13;border:1px solid #2a3040;transition:.2s}
+.field input:focus{border-color:#8b5cf6;box-shadow:0 0 0 4px #8b5cf62a}
+.field input:focus~svg.ic{color:#a78bfa}
+.field input.typed{letter-spacing:5px}
+.eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:none;background:none;color:var(--muted);border-radius:8px;display:flex;align-items:center;justify-content:center}
+.eye:hover{background:#ffffff0d;color:#fff}
+.eye svg{width:18px;height:18px}
+.meter{height:5px;border-radius:4px;background:#ffffff0d;overflow:hidden;margin:2px 0 4px}
+.meter div{height:100%;width:0;transition:.3s}
+.meter-txt{font-size:12px;color:var(--muted);margin-bottom:10px}
+.caps{font-size:12px;color:var(--warn);margin-bottom:8px;display:flex;gap:6px;align-items:center}
+.err{color:var(--bad);font-size:13px;min-height:20px;margin-bottom:8px}
+.go-btn{width:100%;height:52px;border:none;border-radius:12px;color:#fff;font-weight:600;font-size:15px;display:flex;align-items:center;justify-content:center;gap:10px;
+  background:linear-gradient(90deg,#7c3aed,#8b5cf6 50%,#06b6d4);background-size:200% 100%;transition:.35s;box-shadow:0 10px 30px #7c3aed55}
+.go-btn:hover{background-position:100% 0;transform:translateY(-1px)}
+.go-btn:active{transform:translateY(1px)}
+.go-btn .arr{transition:.3s}.go-btn:hover .arr{transform:translateX(4px)}
+.go-btn:disabled{opacity:.6;cursor:not-allowed}
+.lg-card.ok .go-btn{background:var(--ok);box-shadow:0 10px 30px #22c55e55}
+.spinner{width:18px;height:18px;border:2px solid #fff6;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+.lg-foot{display:flex;justify-content:space-between;margin-top:22px;padding-top:16px;border-top:1px solid #ffffff10;font-size:12px;color:#6b7385}
+.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-9px)}40%,80%{transform:translateX(9px)}}
+.lg-card.bad .field input{border-color:var(--bad);box-shadow:0 0 0 4px #ef444422}
+@media(max-width:900px){.lg-wrap{grid-template-columns:1fr;gap:20px;padding:24px;align-content:center}.lg-brand .tag,.feat{display:none}
+  .lg-brand{text-align:center}.lg-brand .big{width:64px;height:64px}.lg-brand h1{font-size:42px;margin-top:10px}.lg-card{justify-self:center}}
+
+/* LAYOUT */
+#app{display:flex;min-height:100vh}
+nav{width:220px;background:var(--panel);border-right:1px solid var(--line);padding:18px 12px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px 18px;font-weight:700;font-size:16px}
+.brand svg{width:36px;height:36px;flex-shrink:0}
+.brand b{display:block;font-size:19px;letter-spacing:-.5px}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+nav a{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:9px;color:var(--muted);text-decoration:none;margin-bottom:3px;cursor:pointer}
+nav a:hover{background:var(--panel2);color:var(--text)}
+nav a.active{background:linear-gradient(90deg,#8b5cf633,transparent);color:#fff;border-inline-start:3px solid var(--accent)}
+[dir=rtl] nav a.active{background:linear-gradient(270deg,#8b5cf633,transparent)}
+[dir=rtl] body{font-family:"Segoe UI",Tahoma,"Arial",sans-serif}
+[dir=rtl] nav{border-right:none;border-left:1px solid var(--line)}
+[dir=rtl] .go-btn .arr{transform:scaleX(-1)}
+[dir=rtl] .go-btn:hover .arr{transform:scaleX(-1) translateX(4px)}
+[dir=rtl] td[style*="text-align:right"],[dir=rtl] th[style*="text-align:right"],[dir=rtl] div[style*="text-align:right"]{text-align:left!important}
+[dir=rtl] .lg-brand h1{letter-spacing:0}
+.lg-lang{background:none;border:none;color:#a5b4fc;font-size:12px;cursor:pointer;padding:0}
+.lg-lang:hover{color:#fff;text-decoration:underline}
+nav .ico{width:20px;text-align:center}
+nav .spacer{flex:1}
+main{flex:1;padding:24px 28px;max-width:1300px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.top h2{font-size:22px}
+.top .sub{color:var(--muted);font-size:13px}
+
+.btn{background:var(--accent);color:#fff;border:none;border-radius:9px;padding:9px 16px;font-weight:600;white-space:nowrap}
+.btn:hover{filter:brightness(1.12)}
+.btn.ghost{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+.btn.ok{background:var(--ok)}.btn.bad{background:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:12px}
+.btn.full{width:100%;padding:12px}
+
+.grid{display:grid;gap:14px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+.kpi .lbl{color:var(--muted);font-size:12px;margin-bottom:6px}
+.kpi .val{font-size:24px;font-weight:700}
+.kpi .hint{color:var(--muted);font-size:12px;margin-top:4px}
+.two{grid-template-columns:1.4fr 1fr}
+@media(max-width:1000px){.two{grid-template-columns:1fr}}
+.card h3{font-size:15px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+
+table{width:100%;border-collapse:collapse}
+th{text-align:start;color:var(--muted);font-weight:500;font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr.click:hover td{background:var(--panel2);cursor:pointer}
+.empty{color:var(--muted);text-align:center;padding:30px}
+
+.badge{display:inline-block;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600}
+.b-confirme{background:#22c55e22;color:var(--ok)}
+.b-attente{background:#f59e0b22;color:var(--warn)}
+.b-termine{background:#22d3ee22;color:var(--accent2)}
+.b-annule{background:#ef444422;color:var(--bad)}
+.money{font-weight:600;white-space:nowrap}
+.pos{color:var(--ok)}.neg{color:var(--bad)}.mut{color:var(--muted)}
+
+.toolbar{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.toolbar input,.toolbar select{width:auto;min-width:160px}
+
+.ev-item{display:flex;gap:12px;align-items:center;padding:10px;border-radius:10px;cursor:pointer}
+.ev-item:hover{background:var(--panel2)}
+.date-box{width:50px;text-align:center;background:var(--panel2);border-radius:9px;padding:6px 0;flex-shrink:0}
+.date-box .d{font-size:18px;font-weight:700}.date-box .m{font-size:10px;color:var(--muted);text-transform:uppercase}
+.ev-item .info{flex:1;min-width:0}
+.ev-item .t{font-weight:600}.ev-item .s{color:var(--muted);font-size:12px}
+
+.bars{display:flex;align-items:flex-end;gap:10px;height:160px;padding-top:10px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}
+.bar .fill{width:100%;max-width:44px;background:linear-gradient(180deg,var(--accent),#6d28d9);border-radius:6px 6px 0 0;min-height:2px}
+.bar .lb{font-size:11px;color:var(--muted);margin-top:6px}
+.bar .vl{font-size:10px;color:var(--muted);margin-bottom:4px}
+
+/* CALENDAR */
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal .hd{text-align:center;color:var(--muted);font-size:12px;padding:6px}
+.cal .day{background:var(--panel);border:1px solid var(--line);border-radius:9px;min-height:96px;padding:6px;cursor:pointer;overflow:hidden}
+.cal .day:hover{border-color:var(--accent)}
+.cal .day.out{opacity:.35}
+.cal .day.today{border-color:var(--accent2)}
+.cal .num{font-size:12px;color:var(--muted);margin-bottom:4px}
+.cal .pill{font-size:11px;padding:2px 6px;border-radius:5px;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-confirme{background:#22c55e33}.p-attente{background:#f59e0b33}.p-termine{background:#22d3ee33}.p-annule{background:#ef444433;text-decoration:line-through}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:#000a;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
+.modal{background:var(--panel);border:1px solid var(--line);border-radius:16px;width:100%;max-width:860px;padding:22px}
+.modal h3{font-size:18px;margin-bottom:16px;display:flex;justify-content:space-between;align-items:center}
+.x{background:none;border:none;color:var(--muted);font-size:22px}
+.form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form .full{grid-column:1/-1}
+@media(max-width:600px){.form{grid-template-columns:1fr}}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);padding:6px 10px;border-radius:8px;color:var(--text);font-size:13px;margin:0;cursor:pointer}
+.checks input{width:auto}
+.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px;flex-wrap:wrap}
+.warnbox{background:#f59e0b1a;border:1px solid #f59e0b55;color:var(--warn);padding:8px 12px;border-radius:8px;font-size:13px}
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px;margin-bottom:16px}
+.detail-grid div span{display:block;color:var(--muted);font-size:12px}
+.progress{height:8px;background:var(--panel2);border-radius:5px;overflow:hidden;margin:6px 0 14px}
+.progress div{height:100%;background:var(--ok)}
+
+/* BARRE DU HAUT + NOTIFICATIONS */
+.appbar{display:flex;justify-content:space-between;align-items:center;margin:-8px 0 14px;gap:10px}
+.ab-date{color:var(--muted);font-size:13px;text-transform:capitalize}
+.ab-right{display:flex;gap:8px;align-items:center}
+.ab-btn{position:relative;height:40px;min-width:40px;padding:0 12px;border-radius:11px;background:var(--panel);border:1px solid var(--line);color:var(--text);font-size:14px;font-weight:600}
+.ab-btn:hover{border-color:var(--accent)}
+.ab-user{font-size:13px;color:var(--muted);padding:0 6px;white-space:nowrap}
+/* droits d'accès : on cache ce que l'utilisateur n'a pas le droit de faire */
+body.no-del .btn.bad,body.no-del .settings-del{display:none!important}
+body.no-editev button[onclick^="eventForm"],body.no-editev button[onclick^="packForm"],body.no-editev button[onclick^="memberForm"],body.no-editev button[onclick^="setStatus"]{display:none!important}
+body.no-editev .cell{pointer-events:none;opacity:.6}
+body.no-pay button[onclick^="addPay"],body.no-pay #payAmt,body.no-pay #payDate,body.no-pay #payNote{display:none!important}
+body.no-teampay button[onclick*="toggleStaffPaid"],body.no-teampay button[onclick^="payAll"]{display:none!important}
+body.no-money .bars{filter:blur(7px);pointer-events:none}
+.bell{font-size:18px}
+.bell.ring{animation:ring 1.2s ease 2}
+@keyframes ring{0%,100%{transform:rotate(0)}10%,30%{transform:rotate(14deg)}20%,40%{transform:rotate(-14deg)}50%{transform:rotate(0)}}
+.bdg{position:absolute;top:-6px;inset-inline-end:-6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--bad);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;border:2px solid var(--bg)}
+.bell-wrap{position:relative}
+.bell-panel{position:absolute;top:48px;inset-inline-end:0;width:400px;max-width:92vw;max-height:75vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 60px #000b;z-index:60}
+.bp-head{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--panel);z-index:1}
+.bp-head b{font-size:15px}
+.rm{display:flex;gap:10px;padding:11px 16px;border-bottom:1px solid var(--line);align-items:flex-start;cursor:pointer}
+.rm:hover{background:var(--panel2)}
+.rm .ri{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;background:var(--panel2);font-size:16px}
+.rm.urgent .ri{background:#ef444426}.rm.warn .ri{background:#f59e0b26}.rm.info .ri{background:#22d3ee1f}.rm.mine .ri{background:#8b5cf62a}
+.rm .rt{flex:1;min-width:0;font-size:13px}.rm .rt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.rm.urgent .rt b{color:#fca5a5}
+.rm .rx{background:none;border:none;color:var(--muted);font-size:14px;padding:2px 6px;border-radius:6px}
+.rm .rx:hover{background:#ffffff12;color:#fff}
+.bp-add{padding:12px 16px;display:flex;gap:6px;flex-wrap:wrap;background:var(--panel2);position:sticky;bottom:0}
+.bp-add input{padding:7px 9px;font-size:13px}
+.bp-empty{padding:30px;text-align:center;color:var(--muted)}
+.addsvc{display:flex;gap:8px;margin-top:8px}
+.addsvc input{flex:1;padding:7px 10px;font-size:13px}
+/* PLANNING CALENDRIER */
+.viewsw{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.cal .pev{font-size:11px;padding:4px 6px;border-radius:6px;margin-bottom:4px;background:var(--panel2);border-left:3px solid var(--accent);cursor:pointer}
+.cal .pev:hover{background:#262c38}
+.cal .pev .t{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .pev .avs{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
+.cal .pev .avs span{width:18px;height:18px;border-radius:50%;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff}
+.cal .pev .avs span.bz{background:var(--warn);color:#000}
+.cal .pev.dim{opacity:.3}
+.cal .pev.empty-crew{border-left-color:var(--bad)}
+/* DÉPENSES */
+.catbar{display:flex;align-items:center;gap:10px;margin-bottom:8px;font-size:13px}
+.catbar .nm{width:170px;flex-shrink:0}.catbar .bar2{flex:1;height:8px;background:var(--panel2);border-radius:5px;overflow:hidden}
+.catbar .bar2 div{height:100%;background:linear-gradient(90deg,#ef4444,#f59e0b)}.catbar .v{width:110px;text-align:right;font-weight:600}
+/* PACKS */
+.packs{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.pack-card{cursor:pointer;border-top:3px solid var(--pc);transition:.2s;display:flex;flex-direction:column}
+.pack-card:hover{transform:translateY(-4px);box-shadow:0 14px 40px color-mix(in srgb,var(--pc) 22%,transparent)}
+.pk-ico{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:23px;background:color-mix(in srgb,var(--pc) 22%,transparent);margin-bottom:12px}
+.pk-name{font-size:18px;font-weight:700}
+.pk-price{font-size:24px;font-weight:800;color:var(--pc);margin:2px 0 8px}
+.pk-desc{color:var(--muted);font-size:13px;margin-bottom:10px}
+.pack-card ul{list-style:none;font-size:13px;line-height:1.95;flex:1}
+.pk-foot{display:flex;justify-content:space-between;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+.packpick{display:flex;flex-wrap:wrap;gap:8px}
+.pp{--pc:var(--accent);border:1px solid var(--line);background:var(--panel2);border-radius:10px;padding:8px 14px;cursor:pointer;font-size:13px;display:flex;flex-direction:column;min-width:120px;transition:.15s}
+.pp:hover{border-color:var(--pc)}
+.pp span{color:var(--muted);font-size:12px}
+.pp.on{border-color:var(--pc);background:color-mix(in srgb,var(--pc) 16%,var(--panel2));box-shadow:0 0 0 3px color-mix(in srgb,var(--pc) 25%,transparent)}
+/* ÉQUIPE */
+.staffpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:6px}
+.sp{display:flex;align-items:center;gap:8px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;cursor:pointer;transition:.15s}
+.sp.on{border-color:var(--accent);background:#8b5cf614}
+.sp input[type=checkbox]{width:auto;accent-color:var(--accent)}
+.sp .nm{flex:1;min-width:0;font-size:13px}.sp .nm small{display:block;color:var(--muted);font-size:11px}
+.sp .nm small.busy{color:var(--warn)}
+.sp .fee{width:90px;padding:6px 8px;font-size:13px}
+.avatar-s{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;font-weight:700;font-size:11px;
+  background:linear-gradient(135deg,#8b5cf6,#22d3ee);color:#fff;margin-inline-end:8px;vertical-align:middle;flex-shrink:0}
+.avatar-s.lg{width:46px;height:46px;font-size:15px;margin:0}
+.tabs{display:flex;gap:4px;margin-bottom:16px;background:var(--panel);border:1px solid var(--line);padding:4px;border-radius:11px;width:fit-content}
+.tabs button{background:none;border:none;color:var(--muted);padding:8px 18px;border-radius:8px}
+.tabs button:hover{color:var(--text)}
+.tabs button.on{background:var(--accent);color:#fff}
+.members{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.mcard.off{opacity:.55}
+.mstats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mstats div{background:var(--panel2);border-radius:8px;padding:8px 10px}
+.mstats span{display:block;font-size:11px;color:var(--muted)}
+.matrix th,.matrix td{text-align:center}
+.matrix td:first-child,.matrix th:first-child{text-align:start;min-width:220px}
+.matrix th .avatar-s{margin:0}
+.cell{width:34px;height:34px;border-radius:9px;border:1px dashed #3a4252;background:none;color:var(--muted);font-weight:700;transition:.15s}
+.cell:hover{border-color:var(--accent);background:#8b5cf61a}
+.cell.on{background:linear-gradient(135deg,#8b5cf6,#6366f1);border:none;color:#fff}
+.cell.busy:not(.on){border:1px solid var(--warn);color:var(--warn);background:#f59e0b14}
+.cell.busy.on{box-shadow:0 0 0 2px var(--warn)}
+
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:10px 18px;border-radius:10px;z-index:99;opacity:0;transition:.3s;pointer-events:none}
+#toast.show{opacity:1}
+
+@media(max-width:760px){
+  #app{flex-direction:column}
+  nav{width:100%;height:auto;position:static;flex-direction:row;overflow-x:auto;padding:8px}
+  nav .brand,nav .spacer{display:none}
+  nav a{flex-direction:column;gap:2px;font-size:11px;padding:8px}
+  main{padding:16px}
+}
+@media print{body *{visibility:hidden}}
+</style>
+</head>
+<body>
+
+<!-- ============ LOGIN ============ -->
+<!-- Logo Zahini (réutilisable) -->
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <linearGradient id="zg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b5cf6"/><stop offset=".55" stop-color="#6366f1"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+    <linearGradient id="zs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <symbol id="zlogo" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="17" fill="url(#zg)"/>
+      <rect width="64" height="64" rx="17" fill="url(#zs)"/>
+      <circle cx="32" cy="32" r="24" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="1.2"/>
+      <circle cx="32" cy="32" r="18.5" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1.2"/>
+      <path d="M19 19.5H43L21 44.5H45" fill="none" stroke="#fff" stroke-width="6.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M49.5 25.5a9 9 0 0 1 0 13M53.5 21.5a15 15 0 0 1 0 21" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="2.4" stroke-linecap="round"/>
+      <circle cx="32" cy="32" r="2.6" fill="#22d3ee" stroke="#fff" stroke-width="1.4"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="login">
+  <canvas id="viz"></canvas>
+  <div class="lg-wrap">
+    <div class="lg-brand">
+      <svg class="big"><use href="#zlogo"/></svg>
+      <h1>Zahini</h1>
+      <div class="ar">زهيني</div>
+      <p class="tag">Le logiciel de gestion pensé pour les DJ en Algérie : réservations, clients, acomptes et matériel, au même endroit.</p>
+      <div class="feat"><i>📅</i>Calendrier et alertes de dates déjà prises</div>
+      <div class="feat"><i>💰</i>Acomptes, restes à payer et bénéfices en DA</div>
+      <div class="feat"><i>💬</i>Rappels WhatsApp et reçus imprimables</div>
+    </div>
+
+    <div class="lg-card" id="lgCard">
+      <div class="lg-top">
+        <div class="avatar"><div class="ring"></div><svg><use href="#zlogo"/></svg></div>
+        <div class="lg-clock"><b id="lgTime">--:--</b><span id="lgDate"></span></div>
+      </div>
+      <h2 id="loginTitle">Bon retour 👋</h2>
+      <p id="loginMsg">Entrez votre mot de passe pour continuer</p>
+      <form id="loginForm" autocomplete="off">
+        <div class="field">
+          <input type="password" id="pw1" placeholder="Mot de passe" autofocus>
+          <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+          <button type="button" class="eye" data-for="pw1" title="Afficher / masquer"></button>
+        </div>
+        <div id="newPassBox" class="hidden">
+          <div class="meter"><div id="meterBar"></div></div>
+          <div class="meter-txt" id="meterTxt">Force du mot de passe</div>
+          <div class="field">
+            <input type="password" id="pw2" placeholder="Confirmer le mot de passe">
+            <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 6 9 17l-5-5"/></svg>
+            <button type="button" class="eye" data-for="pw2" title="Afficher / masquer"></button>
+          </div>
+        </div>
+        <div class="caps hidden" id="capsWarn">⇪ La touche Verr. Maj est activée</div>
+        <div class="err" id="loginErr"></div>
+        <button class="go-btn" id="loginBtn"><span id="loginBtnTxt">Déverrouiller</span><span class="arr">→</span></button>
+      </form>
+      <div class="lg-foot"><span>🔒 Données stockées sur cet appareil</span><span><button type="button" class="lg-lang" id="lgLang" onclick="setLang(LANG==='ar'?'fr':'ar')"></button> · Zahini v1.1</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="hidden">
+  <nav>
+    <div class="brand"><svg><use href="#zlogo"/></svg><div><b>Zahini</b><small id="brandName">Gestion DJ</small></div></div>
+    <a data-v="dash"><span class="ico">📊</span>Tableau de bord</a>
+    <a data-v="events"><span class="ico">🎧</span>Événements</a>
+    <a data-v="packs"><span class="ico">📦</span>Packs</a>
+    <a data-v="cal"><span class="ico">📅</span>Calendrier</a>
+    <a data-v="clients"><span class="ico">👥</span>Clients</a>
+    <a data-v="team"><span class="ico">🧑‍🤝‍🧑</span>Équipe</a>
+    <a data-v="finance"><span class="ico">💰</span>Finances</a>
+    <a data-v="depenses"><span class="ico">💸</span>Dépenses</a>
+    <a data-v="gear"><span class="ico">🔊</span>Matériel</a>
+    <a data-v="users"><span class="ico">🔐</span>Utilisateurs</a>
+    <a data-v="settings"><span class="ico">⚙️</span>Paramètres</a>
+    <div class="spacer"></div>
+    <a id="lockBtn"><span class="ico">🔒</span>Verrouiller</a>
+  </nav>
+  <main>
+    <div class="appbar">
+      <div class="ab-date" id="abDate"></div>
+      <div class="ab-right">
+        <span class="ab-user" id="abUser" title="Utilisateur connecté"></span>
+        <button class="ab-btn" id="langBtn" title="Langue / اللغة" onclick="setLang(LANG==='ar'?'fr':'ar')"></button>
+        <div class="bell-wrap">
+          <button class="ab-btn bell" id="bellBtn" title="Rappels" onclick="toggleBell(event)">🔔<span class="bdg hidden" id="bellBadge">0</span></button>
+          <div class="bell-panel hidden" id="bellPanel" onclick="event.stopPropagation()"></div>
+        </div>
+      </div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<div id="modalRoot"></div>
+<div id="toast"></div>
+
+<datalist id="wilayas"></datalist>
+<datalist id="clientNames"></datalist>
+
+<script>
+/* ================= DATA ================= */
+const KEY='djmanager_dz_v1';
+const WILAYAS=["Adrar","Chlef","Laghouat","Oum El Bouaghi","Batna","Béjaïa","Biskra","Béchar","Blida","Bouira","Tamanrasset","Tébessa","Tlemcen","Tiaret","Tizi Ouzou","Alger","Djelfa","Jijel","Sétif","Saïda","Skikda","Sidi Bel Abbès","Annaba","Guelma","Constantine","Médéa","Mostaganem","M'Sila","Mascara","Ouargla","Oran","El Bayadh","Illizi","Bordj Bou Arréridj","Boumerdès","El Tarf","Tindouf","Tissemsilt","El Oued","Khenchela","Souk Ahras","Tipaza","Mila","Aïn Defla","Naâma","Aïn Témouchent","Ghardaïa","Relizane","Timimoun","Bordj Badji Mokhtar","Ouled Djellal","Béni Abbès","In Salah","In Guezzam","Touggourt","Djanet","El M'Ghair","El Meniaa"];
+const TYPES=["Mariage","Fiançailles","Henna","Khitana (circoncision)","Anniversaire","Soirée privée","Événement d'entreprise","Baptême / Sbou3","Réussite (Bac / diplôme)","Autre"];
+const SERVICES=["Sonorisation","Jeux de lumière","Machine à fumée","Écran LED","Micro sans fil","Animation / MC","Cortège","Photo / Vidéo"];
+const STATUS={confirme:"Confirmé",attente:"En attente",termine:"Terminé",annule:"Annulé"};
+// prestations : celles de base + celles ajoutées par l'utilisateur
+const allServices=()=>SERVICES.concat((DB.customServices||[]).filter(s=>!SERVICES.includes(s)));
+function svcPicker(sel){sel=sel||[];const list=allServices().concat(sel.filter(s=>!allServices().includes(s)));
+  return `<div class="checks svc-list">${list.map(s=>`<label><input type="checkbox" name="svc" value="${esc(s)}" ${sel.includes(s)?'checked':''}>${esc(s)}</label>`).join('')}</div>
+  <div class="addsvc"><input class="newsvc" placeholder="Autre prestation (ex : Étincelles froides, Karkabou…)" onkeydown="if(event.key==='Enter'){event.preventDefault();addService(this)}"><button type="button" class="btn ghost sm" onclick="addService(this)">+ Ajouter</button></div>`;}
+function addService(el){const wrap=el.closest('.full')||el.closest('.card'),inp=wrap.querySelector('.newsvc'),v=inp.value.trim();if(!v)return;
+  DB.customServices=DB.customServices||[];
+  if(!allServices().some(s=>s.toLowerCase()===v.toLowerCase())){DB.customServices.push(v);save();}
+  const list=wrap.querySelector('.svc-list');
+  if(list){let cb=[...list.querySelectorAll('[name=svc]')].find(c=>c.value.toLowerCase()===v.toLowerCase());
+    if(!cb){list.insertAdjacentHTML('beforeend',`<label><input type="checkbox" name="svc" value="${esc(v)}" checked>${esc(v)}</label>`);}else cb.checked=true;}
+  inp.value='';toast('Prestation « '+v+' » ajoutée ✔');if(current==='settings'&&!$('#modalRoot').innerHTML)VIEWS.settings();}
+function delService(i){const s=DB.customServices[i];if(!confirm('Retirer « '+s+' » de la liste ? (les réservations existantes la gardent)'))return;
+  DB.customServices.splice(i,1);save();VIEWS.settings();}
+const EXP_CATS=["Transport / Carburant","Location matériel","Équipe / Assistants","Achat matériel","Réparation","Musique / Logiciels","Publicité","Autre"];
+const MONTHS=["Janv","Févr","Mars","Avr","Mai","Juin","Juil","Août","Sept","Oct","Nov","Déc"];
+const MONTHS_FULL=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+
+let DB=load();
+let ME=null; // utilisateur connecté
+function load(){
+  try{const d=JSON.parse(localStorage.getItem(KEY));if(d)return Object.assign(blank(),d);}catch(e){}
+  return blank();
+}
+function blank(){return{settings:{name:"",phone:"",pass:null},events:[],clients:[],expenses:[],gear:[],packs:[],team:[]};}
+function save(){localStorage.setItem(KEY,JSON.stringify(DB));try{if(!document.getElementById('app').classList.contains('hidden'))renderBell();}catch(e){}}
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ================= LANGUE : FRANÇAIS / ARABE ================= */
+let LANG=localStorage.getItem('zahini_lang')==='ar'?'ar':'fr';
+const LOC=()=>LANG==='ar'?'ar-DZ':'fr-FR';
+// Textes exacts (étiquettes, boutons, titres…)  —  format : français|arabe
+const AR_EXACT=`Tableau de bord|لوحة التحكم
+Événements|الحفلات
+Packs|الباقات
+Calendrier|الرزنامة
+Clients|الزبائن
+Équipe|الفريق
+Finances|المالية
+Dépenses|المصاريف
+Matériel|المعدات
+Paramètres|الإعدادات
+Verrouiller|قفل
+Gestion DJ|تسيير الـDJ
+Le logiciel de gestion pensé pour les DJ en Algérie : réservations, clients, acomptes et matériel, au même endroit|برنامج تسيير مصمَّم للـDJ في الجزائر: الحجوزات، الزبائن، العربون والمعدات في مكان واحد
+Calendrier et alertes de dates déjà prises|رزنامة وتنبيه عند تكرار نفس التاريخ
+Acomptes, restes à payer et bénéfices en DA|العربون، المبالغ الباقية والأرباح بالدينار
+Rappels WhatsApp et reçus imprimables|تذكير عبر واتساب ووصولات للطباعة
+Bienvenue sur Zahini|مرحباً بك في زهيني
+Première utilisation : créez votre mot de passe|أول استعمال: أنشئ كلمة السر
+Entrez votre mot de passe pour continuer|أدخل كلمة السر للمتابعة
+Entrez votre mot de passe|أدخل كلمة السر
+Mot de passe|كلمة السر
+Nouveau mot de passe|كلمة السر الجديدة
+Confirmer le mot de passe|تأكيد كلمة السر
+Force du mot de passe|قوة كلمة السر
+Force : Trop court|القوة: قصيرة جداً
+Force : Faible|القوة: ضعيفة
+Force : Moyen|القوة: متوسطة
+Force : Bon|القوة: جيدة
+Force : Excellent|القوة: ممتازة
+La touche Verr. Maj est activée|زر الأحرف الكبيرة (Maj) مفعّل
+Déverrouiller|دخول
+Créer et commencer|إنشاء والبدء
+Données stockées sur cet appareil|البيانات محفوظة على هذا الجهاز
+Accès autorisé|تم الدخول
+Trop de tentatives. Patientez avant de réessayer|محاولات كثيرة. انتظر قليلاً ثم أعد المحاولة
+Minimum 4 caractères|4 أحرف على الأقل
+Les deux mots de passe ne correspondent pas|كلمتا السر غير متطابقتين
+Version DÉMO — mot de passe|نسخة تجريبية — كلمة السر
+Verrouillé automatiquement|تم القفل تلقائياً
+Afficher / masquer|إظهار / إخفاء
+Nouvelle réservation|حجز جديد
+Modifier réservation|تعديل الحجز
+Événements ce mois|حفلات هذا الشهر
+Encaissé ce mois|المقبوض هذا الشهر
+Bénéfice ce mois|ربح هذا الشهر
+Encaissé − dépenses|المقبوض − المصاريف
+Reste à encaisser|الباقي عند الزبائن
+Toutes réservations|كل الحجوزات
+À payer à l'équipe|المستحق للفريق
+Prochains événements|الحفلات القادمة
+Aucun événement à venir|لا توجد حفلات قادمة
+Encaissements (6 mois)|المداخيل (6 أشهر)
+Impayés (événements passés)|غير المدفوع (حفلات ماضية)
+Tout est payé|كل شيء مدفوع
+Réservations, acomptes et paiements|الحجوزات، العربون والدفعات
+Rechercher client, salle, wilaya|ابحث عن زبون، قاعة، ولاية
+Tous statuts|كل الحالات
+À venir|القادمة
+Passés|الماضية
+Tous|الكل
+Date|التاريخ
+Client|الزبون
+Type|النوع
+Lieu|المكان
+Prix|السعر
+Statut|الحالة
+Aucun événement|لا توجد حفلات
+Choisir un pack|اختر باقة
+Prix libre|سعر حر
+Créez vos packs dans le menu 📦 Packs|أنشئ باقاتك من قائمة 📦 الباقات
+Nom du client|اسم الزبون
+Téléphone|الهاتف
+Type d'événement|نوع المناسبة
+Début|البداية
+Fin|النهاية
+Wilaya|الولاية
+Salle / Adresse|القاعة / العنوان
+Salle des fêtes, domicile|قاعة حفلات، منزل
+Prix total (DA) *|السعر الإجمالي (دج) *
+Acompte reçu (DA)|العربون المقبوض (دج)
+Prestations|الخدمات
+Autre prestation (ex : Étincelles froides, Karkabou…)|خدمة أخرى (مثال: شرارات باردة، قرقابو…)
+Ajouter|إضافة
+Équipe pour cet événement|الفريق لهذه الحفلة
+Ajoutez vos membres dans le menu 🧑‍🤝‍🧑 Équipe|أضف أعضاء فريقك من قائمة 🧑‍🤝‍🧑 الفريق
+Notes (chansons demandées, style musical, contact salle…)|ملاحظات (الأغاني المطلوبة، نوع الموسيقى، رقم القاعة…)
+Supprimer|حذف
+Annuler|إلغاء
+Enregistrer|حفظ
+Horaire|التوقيت
+Pack|الباقة
+Notes|ملاحظات
+Note|ملاحظة
+Aucun paiement|لا توجد دفعات
+Montant DA|المبلغ بالدينار
+Paiement|دفعة
+Acompte|عربون
+Solde le jour J|الباقي يوم الحفل
+Appeler|اتصال
+WhatsApp|واتساب
+Reçu / Contrat|وصل / عقد
+Marquer terminé|تحديد كمنتهي
+Modifier|تعديل
+Marquer payé|تحديد كمدفوع
+Aujourd'hui|اليوم
+Lun|الإثنين
+Mar|الثلاثاء
+Mer|الأربعاء
+Jeu|الخميس
+Ven|الجمعة
+Sam|السبت
+Dim|الأحد
+Janv|جانفي
+Févr|فيفري
+Mars|مارس
+Avr|أفريل
+Mai|ماي
+Juin|جوان
+Juil|جويلية
+Août|أوت
+Sept|سبتمبر
+Oct|أكتوبر
+Nov|نوفمبر
+Déc|ديسمبر
+Nouveau client|زبون جديد
+Rechercher nom, téléphone, wilaya|ابحث بالاسم، الهاتف، الولاية
+Nom|الاسم
+Total versé|المجموع المدفوع
+Reste dû|الباقي
+Aucun client|لا يوجد زبائن
+Client|الزبون
+Historique|السجل
+Fermer|إغلاق
+Encaissements et dépenses|المداخيل والمصاريف
+Dépense|مصروف
+Encaissé (mois)|المقبوض (الشهر)
+Dépenses (mois)|المصاريف (الشهر)
+Bénéfice (mois)|الربح (الشهر)
+Encaissements|المداخيل
+Aucun encaissement ce mois|لا مداخيل هذا الشهر
+Aucune dépense ce mois|لا مصاريف هذا الشهر
+Nouvelle dépense|مصروف جديد
+Modifier dépense|تعديل المصروف
+Montant (DA) *|المبلغ (دج) *
+Catégorie|الفئة
+Lié à l'événement (optionnel)|مرتبط بحفلة (اختياري)
+Description|الوصف
+Nouvelle catégorie|فئة جديدة
+Carburant, location, réparations, équipe… tout ce qui sort de la caisse|الوقود، الكراء، التصليح، الفريق… كل ما يخرج من الصندوق
+Année entière|السنة كاملة
+Toutes catégories|كل الفئات
+Rechercher|بحث
+Plus gros poste|أكبر مصروف
+Payé à l'équipe|المدفوع للفريق
+Via le menu Équipe|من قائمة الفريق
+Nombre de dépenses|عدد المصاريف
+Répartition par catégorie|التوزيع حسب الفئة
+Aucune dépense pour cette période|لا مصاريف في هذه الفترة
+Ajouter du matériel|إضافة معدات
+Article|القطعة
+Qté|الكمية
+État|الحالة
+Valeur unit.|سعر الوحدة
+Ajoutez vos enceintes, contrôleur, lumières… pour suivre votre matériel|أضف مكبرات الصوت، الكونترولر، الأضواء… لمتابعة معداتك
+Ajouter matériel|إضافة معدات
+Modifier matériel|تعديل المعدات
+Nom / Modèle|الاسم / الموديل
+Quantité|الكمية
+Valeur unitaire (DA)|سعر الوحدة (دج)
+Notes (n° série, date d'achat, prêté à…)|ملاحظات (الرقم التسلسلي، تاريخ الشراء، مُعار لـ…)
+ex : Pioneer DDJ-1000, JBL PRX815|مثال: Pioneer DDJ-1000, JBL PRX815
+Vos formules prêtes à choisir en un clic dans chaque réservation|باقاتك الجاهزة للاختيار بضغطة في كل حجز
+Nouveau pack|باقة جديدة
+Modifier le pack|تعديل الباقة
+Nom du pack|اسم الباقة
+Prix (DA) *|السعر (دج) *
+Durée (heures)|المدة (ساعات)
+Équipe prévue (personnes)|الفريق المطلوب (أشخاص)
+Couleur|اللون
+Violet|بنفسجي
+Cyan|سماوي
+Or|ذهبي
+Rose|وردي
+Vert|أخضر
+Argent|فضي
+Prestations incluses|الخدمات المشمولة
+ex : Idéal pour les grands mariages|مثال: مثالية للأعراس الكبيرة
+ex : Pack Gold|مثال: Pack Gold
+Aucun pack. Créez par exemple « Pack Essentiel », « Pack Gold », « Pack Prestige »|لا توجد باقات. أنشئ مثلاً «Essentiel» و«Gold» و«Prestige»
+Nouveau membre|عضو جديد
+Modifier le membre|تعديل العضو
+Membres|الأعضاء
+Planning|التخطيط
+Paiements|الدفعات
+Tarif / soirée|الأجرة / الليلة
+À payer|للدفع
+Déjà payé|مدفوع
+Ajoutez vos assistants, techniciens, MC, photographe, chauffeur…|أضف مساعديك، التقنيين، المنشّط، المصوّر، السائق…
+Tableau|جدول
+Toute l'équipe|كل الفريق
+Cliquez sur une case pour affecter / retirer un membre.|اضغط على خانة لإضافة أو إزالة عضو.
+= déjà pris sur un autre événement le même jour.|= مشغول بحفلة أخرى في نفس اليوم.
+Événement|الحفلة
+Ajoutez d'abord des membres d'équipe.|أضف أعضاء الفريق أولاً.
+aucune équipe|بدون فريق
+Tous les membres|كل الأعضاء
+Afficher aussi les payés|إظهار المدفوع أيضاً
+Membre|العضو
+Montant|المبلغ
+Prévu|مبرمج
+Payer|ادفع
+Aucun paiement en attente|لا توجد دفعات معلّقة
+Rôle|الدور
+Tarif par soirée (DA)|الأجرة في الليلة (دج)
+Membre actif (apparaît dans les réservations)|عضو نشط (يظهر في الحجوزات)
+Mon profil|ملفي
+Nom de DJ / Entreprise|اسم الـDJ / المؤسسة
+Téléphone (affiché sur les reçus)|الهاتف (يظهر في الوصل)
+Changer le mot de passe|تغيير كلمة السر
+Mot de passe actuel|كلمة السر الحالية
+Confirmer|تأكيد
+Changer|تغيير
+Sauvegarde des données|النسخ الاحتياطي للبيانات
+Vos données sont enregistrées sur cet ordinateur, dans ce navigateur. Faites une sauvegarde régulièrement (clé USB, Google Drive…).|بياناتك محفوظة على هذا الحاسوب في هذا المتصفح. احفظ نسخة احتياطية بانتظام (فلاشة، Google Drive…).
+Exporter la sauvegarde|تنزيل نسخة احتياطية
+Importer|استيراد
+Zone dangereuse|منطقة الخطر
+Efface toutes les données et le mot de passe. Exportez une sauvegarde avant.|يمسح كل البيانات وكلمة السر. نزّل نسخة احتياطية قبل ذلك.
+Tout effacer|مسح الكل
+Les prestations de base sont toujours disponibles. Ajoutez les vôtres : elles apparaîtront dans les réservations et les packs.|الخدمات الأساسية متوفرة دائماً. أضف خدماتك: ستظهر في الحجوزات والباقات.
+Nouvelle prestation|خدمة جديدة
+Catégories de dépenses|فئات المصاريف
+Les catégories de base restent toujours. Ajoutez les vôtres avec une icône (emoji).|الفئات الأساسية تبقى دائماً. أضف فئاتك مع أيقونة (إيموجي).
+Rappels|التذكيرات
+Tout masquer aujourd'hui|إخفاء الكل اليوم
+Aucun rappel. Tout est en ordre|لا توجد تذكيرات. كل شيء على ما يرام
+Ajouter un rappel… (ex : appeler la salle)|أضف تذكيراً… (مثال: الاتصال بالقاعة)
+Masquer|إخفاء
+Fait|تم
+Pensez à faire une sauvegarde|لا تنسَ حفظ نسخة احتياطية
+Aucune sauvegarde pour le moment|لا توجد نسخة احتياطية بعد
+Événements déjà passés|حفلات ماضية
+Sans date|بدون تاريخ
+Langue / اللغة|اللغة
+Utilisateurs|المستخدمون
+Utilisateur connecté|المستخدم المتصل
+Donnez à chaque personne son propre mot de passe et choisissez ce qu'elle peut voir et faire|أعطِ لكل شخص كلمة سر خاصة به واختر ما يمكنه رؤيته وفعله
+Nouvel utilisateur|مستخدم جديد
+Modifier l'utilisateur|تعديل المستخدم
+Comment ça marche|كيف يعمل؟
+vous|أنت
+désactivé|معطَّل
+Jamais|أبداً
+Profil rapide|ملف جاهز
+Pages accessibles|الصفحات المسموحة
+Droits|الصلاحيات
+Compte actif (peut se connecter)|حساب نشط (يمكنه الدخول)
+Mot de passe *|كلمة السر *
+Nouveau mot de passe (laisser vide pour garder l'actuel)|كلمة سر جديدة (اتركها فارغة للإبقاء على الحالية)
+min. 4 caractères|4 أحرف على الأقل
+ex : Sara|مثال: سارة
+L'administrateur a toujours accès à tout. Vous pouvez changer son nom et son mot de passe.|المدير لديه دائماً صلاحية كاملة. يمكنك تغيير اسمه وكلمة سره.
+Administrateur|المدير
+Associé|شريك
+Secrétaire|سكرتيرة
+Assistant / Équipe|مساعد / فريق
+Comptable|محاسب
+Personnalisé|مخصص
+Tout, sauf la gestion des utilisateurs|كل شيء ما عدا تسيير المستخدمين
+Réservations, clients, calendrier, encaissements|الحجوزات، الزبائن، الرزنامة، القبض
+Voit le planning et le matériel, sans les montants|يرى التخطيط والمعدات بدون المبالغ
+Finances, dépenses, paiements de l'équipe|المالية، المصاريف، دفع أجور الفريق
+Créer / modifier les réservations|إنشاء / تعديل الحجوزات
+Nouvelle réservation, modifier, affecter l'équipe, packs, membres|حجز جديد، تعديل، تعيين الفريق، الباقات، الأعضاء
+Encaisser les paiements clients|قبض دفعات الزبائن
+Ajouter des acomptes et des paiements|إضافة العربون والدفعات
+Payer l'équipe|دفع أجور الفريق
+Marquer les membres de l'équipe comme payés|تحديد أعضاء الفريق كمدفوعين
+Voir les montants|رؤية المبالغ
+Prix, paiements, bénéfices (sinon affichés ••••)|الأسعار، الدفعات، الأرباح (وإلا تظهر ••••)
+Supprimer réservations, clients, dépenses, matériel…|حذف الحجوزات، الزبائن، المصاريف، المعدات…
+Mes accès|صلاحياتي
+Accès complet à tout le logiciel.|صلاحية كاملة على كل البرنامج.
+Aucun module|لا توجد صفحات
+Accès refusé|غير مسموح
+Utilisateur enregistré|تم حفظ المستخدم
+Ce mot de passe est déjà utilisé par un autre utilisateur|كلمة السر هذه مستعملة من طرف مستخدم آخر
+Réservation enregistrée|تم حفظ الحجز
+Paiement ajouté|تمت إضافة الدفعة
+Supprimé|تم الحذف
+Client enregistré|تم حفظ الزبون
+Dépense enregistrée|تم حفظ المصروف
+Matériel enregistré|تم حفظ المعدات
+Pack enregistré|تم حفظ الباقة
+Membre enregistré|تم حفظ العضو
+Profil enregistré|تم حفظ الملف
+Mot de passe changé|تم تغيير كلمة السر
+Sauvegarde téléchargée|تم تنزيل النسخة الاحتياطية
+Données importées|تم استيراد البيانات
+Paiement enregistré|تم تسجيل الدفع
+Paiement annulé|تم إلغاء الدفع
+Payé|مدفوع
+Rien à payer|لا شيء للدفع
+Montant invalide|مبلغ غير صحيح
+Mot de passe actuel incorrect|كلمة السر الحالية خاطئة
+Confirmation différente|التأكيد غير مطابق
+Rappel ajouté|تمت إضافة التذكير
+Rappel terminé|تم إنجاز التذكير
+Fichier invalide|ملف غير صالح
+REÇU / CONTRAT DE PRESTATION|وصل / عقد خدمة
+Désignation|البيان
+Prix total|السعر الإجمالي
+Total versé|المجموع المدفوع
+Reste à payer|الباقي للدفع
+Formule|الباقة
+Le reste est payable au plus tard le jour de l'événement. En cas d'annulation par le client, l'acompte reste acquis.|يُدفع الباقي في أجل أقصاه يوم الحفل. في حال إلغاء الزبون، لا يُرد العربون.
+Signature du DJ|إمضاء الـDJ
+Signature du client|إمضاء الزبون
+Document généré avec Zahini — logiciel de gestion pour DJ|وثيقة صادرة عن زهيني — برنامج تسيير الـDJ
+Bon état|حالة جيدة
+Supprimer définitivement cet événement ?|حذف هذه الحفلة نهائياً؟
+Supprimer ce paiement ?|حذف هذه الدفعة؟
+Supprimer cette dépense ?|حذف هذا المصروف؟
+Supprimer cet article ?|حذف هذه القطعة؟
+Supprimer ce membre ?|حذف هذا العضو؟
+Supprimer ce client ? (ses événements sont conservés)|حذف هذا الزبون؟ (تبقى حفلاته محفوظة)
+Effacer TOUTES les données ? Action irréversible.|مسح كل البيانات؟ لا يمكن التراجع.
+Tapez EFFACER pour confirmer|اكتب EFFACER للتأكيد`;
+// Morceaux de phrases (textes avec chiffres, noms…) — remplacés mot à mot
+const AR_PHRASE=`à venir au total|قادمة في المجموع
+Événements passés|الحفلات الماضية
+au total|في المجموع
+Prochain|القادمة
+dans|بعد
+Dans|بعد
+jours|أيام
+demain|غداً
+Demain|غداً
+aujourd'hui|اليوم
+Aujourd'hui|اليوم
+Reste à payer avant le|الباقي قبل يوم
+Reste|الباقي
+Payé le|دُفع في
+Payé|مدفوع
+payé|مدفوع
+Prix|السعر
+Bonjour|صباح الخير
+Bonsoir|مساء الخير
+Mot de passe incorrect|كلمة السر خاطئة
+essai(s) restant(s)|محاولة متبقية
+Bloqué|محظور
+Attention : vous avez déjà|انتبه: لديك
+événement(s) le|حفلة يوم
+déjà sur|مشغول مع
+événement(s) ce mois|حفلة هذا الشهر
+événement(s)|حفلة
+réservation(s)|حجز
+personne(s) d'équipe|أفراد من الفريق
+personne(s)|شخص
+client(s) n'ont pas tout payé|زبون لم يُكمل الدفع
+client(s)|زبون
+créés automatiquement à chaque réservation|يُضافون تلقائياً مع كل حجز
+membre(s) actif(s)|عضو نشط
+article(s)|قطعة
+dépense(s)|مصروف
+matériel(s) à réparer|معدات تحتاج تصليح
+à réparer|تحتاج تصليح
+à payer|للدفع
+valeur|القيمة
+Coût|التكلفة
+coût|التكلفة
+Marge|الهامش
+cliquez sur un jour pour réserver|اضغط على يوم للحجز
+Bénéfice année|ربح سنة
+Total|المجموع
+année|سنة
+vs mois précédent|مقارنة بالشهر السابق
+Moyenne|المعدل
+heures|ساعات
+inactif|غير نشط
+Initiales = membres affectés|الأحرف = الأعضاء المعيّنون
+= 2 événements le même jour|= حفلتان في نفس اليوم
+bordure rouge = pas d'équipe|إطار أحمر = بدون فريق
+orange|البرتقالي
+Orange|البرتقالي
+Tout payer|دفع الكل
+À confirmer|للتأكيد
+Pas d'équipe|بدون فريق
+Équipe incomplète|فريق ناقص
+Encaisser|اقبض
+À payer à l'équipe|المستحق للفريق
+Dernière sauvegarde le|آخر نسخة احتياطية في
+Mai|ماي
+Août|أوت
+En retard|متأخر
+Rappels|التذكيرات
+Dernière connexion|آخر دخول
+Bienvenue|مرحباً
+Administrateur|المدير
+Associé|شريك
+Secrétaire|سكرتيرة
+Assistant / Équipe|مساعد / فريق
+Comptable|محاسب
+Personnalisé|مخصص
+Chaque utilisateur entre avec|كل مستخدم يدخل بـ
+son propre mot de passe|كلمة سره الخاصة
+sur l'écran de connexion : le logiciel le reconnaît et n'affiche que ce que vous lui avez autorisé. Le nom de la personne connectée apparaît en haut à droite.|في شاشة الدخول: يتعرف عليه البرنامج ولا يعرض إلا ما سمحت له به. يظهر اسم الشخص المتصل في الأعلى.
+Admin|المدير
+à venir|قادمة
+événements|حفلات
+clients|زبائن
+dépenses|مصاريف
+matériels|معدات
+Dépenses|المصاريف
+Prestation|الخدمة
+Catégorie|الفئة
+ajoutée|أُضيفت
+appliqué|طُبّقت
+Sur mesure|حسب الطلب
+Établi le|حُرر في
+N°|رقم
+Tél|الهاتف
+Salam|السلام عليكم
+Version DÉMO — mot de passe|نسخة تجريبية — كلمة السر
+DA|دج
+Janvier|جانفي
+Février|فيفري
+Mars|مارس
+Avril|أفريل
+Juin|جوان
+Juillet|جويلية
+Septembre|سبتمبر
+Octobre|أكتوبر
+Novembre|نوفمبر
+Décembre|ديسمبر
+Mariage|عرس
+Fiançailles|خطوبة
+Henna|حنة
+Khitana (circoncision)|ختان (طهارة)
+Anniversaire|عيد ميلاد
+Soirée privée|سهرة خاصة
+Événement d'entreprise|حفل مؤسسة
+Baptême / Sbou3|سبوع
+Réussite (Bac / diplôme)|نجاح (باك / شهادة)
+Confirmé|مؤكد
+En attente|في الانتظار
+Terminé|منتهي
+Annulé|ملغى
+Sonorisation|الصوت (سونو)
+Jeux de lumière|الإضاءة
+Machine à fumée|آلة الدخان
+Écran LED|شاشة LED
+Micro sans fil|ميكروفون لاسلكي
+Animation / MC|التنشيط / منشّط
+Cortège|الموكب (كورتاج)
+Photo / Vidéo|تصوير / فيديو
+Transport / Carburant|النقل / الوقود
+Location matériel|كراء المعدات
+Équipe / Assistants|الفريق / المساعدون
+Achat matériel|شراء معدات
+Réparation|تصليح
+Musique / Logiciels|موسيقى / برامج
+Publicité|إشهار
+Autre|أخرى
+Enceintes|مكبرات الصوت
+Caisson de basse|صندوق الباص
+Table de mixage / Contrôleur|طاولة المزج / كونترولر
+Platines|أجهزة الأسطوانات
+Micros|ميكروفونات
+Lumières|الأضواء
+Effets (fumée, laser…)|مؤثرات (دخان، ليزر…)
+Câbles / Accessoires|كوابل / إكسسوارات
+Ordinateur|حاسوب
+Transport|النقل
+Bon état|حالة جيدة
+À réparer|تحتاج تصليح
+En panne|معطلة
+Prêté / Loué|معارة / مؤجرة
+Assistant DJ|مساعد DJ
+Technicien son|تقني صوت
+Technicien lumière|تقني إضاءة
+Animateur / MC|منشّط
+Photographe|مصوّر
+Vidéaste|مصوّر فيديو
+Chauffeur|سائق
+Zorna / Troupe|زرنة / فرقة
+Serveur / Accueil|نادل / استقبال`;
+const EX={};AR_EXACT.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0)EX[l.slice(0,i).trim()]=l.slice(i+1).trim();});
+const PHR=AR_PHRASE.split('\n').map(l=>{const i=l.indexOf('|');return[l.slice(0,i).trim(),l.slice(i+1).trim()];}).filter(p=>p[0])
+  .sort((a,b)=>b[0].length-a[0].length)
+  .map(([fr,ar])=>[new RegExp('(?<![\\p{L}\\p{N}])'+fr.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','gu'),ar]);
+function tr(s){
+  if(LANG!=='ar'||!s||!/[A-Za-zÀ-ÿ]/.test(s))return s;
+  const tt=s.trim();if(EX[tt])return s.replace(tt,EX[tt]);
+  const lead=tt.match(/^[^\p{L}\p{N}]*/u)[0],trail=tt.match(/[^\p{L}\p{N}]*$/u)[0];
+  const core=tt.slice(lead.length,tt.length-trail.length);
+  if(core&&EX[core])return s.replace(tt,lead+EX[core]+trail);
+  let out=s;for(const[re,ar]of PHR)out=out.replace(re,ar);return out;
+}
+function trText(n){const p=n.parentNode;if(!p||/^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName))return;
+  const v=n.nodeValue,o=tr(v);if(o!==v){if(p.nodeName==='OPTION'&&!p.hasAttribute('value'))p.setAttribute('value',v.trim());n.nodeValue=o;}}
+function trTree(root){
+  if(LANG!=='ar'||!root)return;if(root.nodeType===3)return trText(root);if(root.nodeType!==1)return;
+  const w=root.ownerDocument.createTreeWalker(root,NodeFilter.SHOW_TEXT),list=[];while(w.nextNode())list.push(w.currentNode);list.forEach(trText);
+  [root,...root.querySelectorAll('[placeholder],[title]')].forEach(el=>['placeholder','title'].forEach(a=>{const v=el.getAttribute&&el.getAttribute(a);if(v){const o=tr(v);if(o!==v)el.setAttribute(a,o);}}));
+}
+function applyLang(){
+  document.documentElement.lang=LANG;document.documentElement.dir=LANG==='ar'?'rtl':'ltr';
+  const lb=document.getElementById('langBtn');if(lb)lb.textContent=LANG==='ar'?'FR':'ع';
+  const ll=document.getElementById('lgLang');if(ll)ll.textContent=LANG==='ar'?'🌐 Français':'🌐 العربية';
+  if(LANG!=='ar')return;
+  document.title=tr(document.title);trTree(document.body);
+  new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else m.addedNodes.forEach(trTree);}})
+    .observe(document.body,{childList:true,subtree:true,characterData:true});
+  const _c=window.confirm.bind(window),_a=window.alert.bind(window),_p=window.prompt.bind(window);
+  window.confirm=m=>_c(tr(m));window.alert=m=>_a(tr(m));window.prompt=(m,d)=>_p(tr(m),d);
+}
+function setLang(l){
+  localStorage.setItem('zahini_lang',l);
+  if(!document.getElementById('app').classList.contains('hidden')&&ME)sessionStorage.setItem('zahini_relog',ME.id);
+  location.reload();
+}
+
+/* ================= HELPERS ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const DA=n=>(typeof ME!=='undefined'&&ME&&!can('money'))?'•••• DA':(Math.round(+n||0)).toLocaleString('fr-FR')+' DA';
+const todayStr=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+const fmtDate=s=>{if(!s)return"";const[y,m,d]=s.split('-');return `${d}/${m}/${y}`;};
+const dayName=s=>new Date(s+'T12:00').toLocaleDateString(LOC(),{weekday:'long'});
+const paid=e=>(e.payments||[]).reduce((a,p)=>a+(+p.amount||0),0);
+const rest=e=>Math.max(0,(+e.price||0)-paid(e));
+const badge=s=>`<span class="badge b-${s}">${STATUS[s]||s}</span>`;
+const member=id=>DB.team.find(t=>t.id===id);
+const packOf=e=>DB.packs.find(p=>p.id===e.pack);
+const staffCost=e=>(e.staff||[]).reduce((a,s)=>a+(+s.fee||0),0);
+const initials=n=>String(n||'?').trim().split(/\s+/).map(w=>(w.match(/[\p{L}\p{N}]/u)||[''])[0]).filter(Boolean).slice(0,2).join('').toUpperCase()||'?';
+// paiements équipe effectués (comptés comme dépenses)
+function teamPayments(filter){const out=[];DB.events.forEach(e=>(e.staff||[]).forEach(s=>{if(s.paid&&s.paidDate&&filter(s.paidDate)){const m=member(s.memberId);
+  out.push({date:s.paidDate,amount:+s.fee||0,cat:'Équipe / Assistants',note:(m?m.name:'Membre')+' — '+e.client,ev:e,team:true});}}));return out;}
+function teamDue(onlyPast){const t=todayStr();let x=0;DB.events.forEach(e=>{if(e.status==='annule')return;if(onlyPast&&e.date>t)return;(e.staff||[]).forEach(s=>{if(!s.paid)x+=+s.fee||0;});});return x;}
+const phoneIntl=p=>{let n=String(p||"").replace(/\D/g,"");if(n.startsWith("0"))n="213"+n.slice(1);return n;};
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2200);}
+function ym(s){return s?s.slice(0,7):"";}
+
+$('#wilayas').innerHTML=WILAYAS.map(w=>`<option value="${w}">`).join('');
+function refreshClientList(){$('#clientNames').innerHTML=DB.clients.map(c=>`<option value="${esc(c.name)}">`).join('');}
+
+/* ================= AUTH ================= */
+async function hash(str){
+  const salted='dj-dz::'+str;
+  if(window.crypto&&crypto.subtle){
+    const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(salted));
+    return 's:'+[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+  }
+  let h1=0xdeadbeef,h2=0x41c6ce57;
+  for(let i=0;i<salted.length;i++){const c=salted.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  return 'f:'+(h1>>>0).toString(16)+(h2>>>0).toString(16);
+}
+const firstRun=()=>!DB.settings.pass;
+const EYE_ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17.9 17.9A10.4 10.4 0 0 1 12 19C5 19 1 12 1 12a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A9.1 9.1 0 0 1 12 5c7 0 11 7 11 7a18.5 18.5 0 0 1-2.2 3.2M1 1l22 22"/></svg>';
+document.querySelectorAll('.eye').forEach(b=>{b.innerHTML=EYE_ON;b.onclick=()=>{const i=$('#'+b.dataset.for);const show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYE_OFF:EYE_ON;i.focus();};});
+function setupLogin(){
+  const card=$('#lgCard');card.classList.remove('ok','busy','bad');
+  $('#pw1').value='';$('#pw2').value='';$('#loginErr').textContent='';$('#pw1').classList.remove('typed');
+  $('#loginBtn').disabled=false;$('#loginBtn').innerHTML='<span id="loginBtnTxt"></span><span class="arr">→</span>';
+  if(firstRun()){
+    $('#loginTitle').textContent='Bienvenue sur Zahini 🎧';
+    $('#loginMsg').textContent='Première utilisation : créez votre mot de passe';
+    $('#newPassBox').classList.remove('hidden');$('#loginBtnTxt').textContent='Créer et commencer';$('#pw1').placeholder=tr('Nouveau mot de passe');
+  }else{
+    const h=new Date().getHours();
+    $('#loginTitle').textContent=(h<5||h>=18?'Bonsoir':'Bonjour')+(DB.settings.name?', '+DB.settings.name:'')+' 👋';
+    $('#loginMsg').textContent='Entrez votre mot de passe pour continuer';
+    $('#newPassBox').classList.add('hidden');$('#loginBtnTxt').textContent='Déverrouiller';$('#pw1').placeholder=tr('Mot de passe');
+  }
+  $('#login').classList.remove('hidden','out');
+  setTimeout(()=>$('#pw1').focus(),80);
+}
+// horloge
+function tickClock(){const d=new Date();$('#lgTime').textContent=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+  $('#lgDate').textContent=d.toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long'});}
+tickClock();setInterval(tickClock,10000);
+// force du mot de passe
+function strength(p){let s=0;if(p.length>=4)s++;if(p.length>=8)s++;if(/[A-Z]/.test(p)&&/[a-z]/.test(p))s++;if(/\d/.test(p))s++;if(/[^A-Za-z0-9]/.test(p))s++;return Math.min(4,s);}
+$('#pw1').addEventListener('input',e=>{
+  const v=e.target.value;e.target.classList.toggle('typed',v.length>0&&e.target.type==='password');
+  $('#lgCard').classList.remove('bad');$('#loginErr').textContent='';vizKick();
+  if(firstRun()){const s=strength(v),C=['#ef4444','#ef4444','#f59e0b','#84cc16','#22c55e'],T=['Trop court','Faible','Moyen','Bon','Excellent'];
+    $('#meterBar').style.width=(v?(s+1)*20:0)+'%';$('#meterBar').style.background=C[s];$('#meterTxt').textContent=v?'Force : '+T[s]:'Force du mot de passe';}
+});
+$('#pw2').addEventListener('input',()=>{vizKick();$('#loginErr').textContent='';});
+['keydown','keyup'].forEach(t=>document.addEventListener(t,e=>{if(e.getModifierState&&!$('#login').classList.contains('hidden'))$('#capsWarn').classList.toggle('hidden',!e.getModifierState('CapsLock'));}));
+
+let fails=0,lockUntil=0,lockTimer;
+function loginError(msg){const c=$('#lgCard'),err=$('#loginErr');err.textContent=msg;c.classList.remove('busy','shake');void c.offsetWidth;c.classList.add('shake','bad');
+  setTimeout(()=>c.classList.remove('shake'),500);$('#pw1').select();}
+function startLockout(){
+  const btn=$('#loginBtn');btn.disabled=true;clearInterval(lockTimer);
+  const upd=()=>{const s=Math.ceil((lockUntil-Date.now())/1000);
+    if(s<=0){clearInterval(lockTimer);btn.disabled=false;$('#loginErr').textContent='';setupLogin();return;}
+    btn.innerHTML=`⏳ Bloqué — ${s}s`;$('#loginErr').textContent='Trop de tentatives. Patientez avant de réessayer.';};
+  upd();lockTimer=setInterval(upd,500);
+}
+$('#loginForm').onsubmit=async e=>{
+  e.preventDefault();
+  const p1=$('#pw1').value,card=$('#lgCard');
+  if(Date.now()<lockUntil)return;
+  if(!p1){loginError('Entrez votre mot de passe');return;}
+  if(firstRun()){
+    if(p1.length<4){loginError('Minimum 4 caractères');return;}
+    if(p1!==$('#pw2').value){loginError('Les deux mots de passe ne correspondent pas');return;}
+    DB.settings.pass=await hash(p1);ensureUsers();ME=DB.users[0];save();success();return;
+  }
+  card.classList.add('busy');$('#loginBtn').innerHTML='<div class="spinner"></div>';
+  const [h]=await Promise.all([hash(p1),new Promise(r=>setTimeout(r,450))]);
+  ensureUsers();
+  const u=DB.users.find(x=>x.pass===h&&x.active!==false);
+  if(u){fails=0;ME=u;u.lastLogin=new Date().toISOString();save();success();}
+  else{fails++;$('#loginBtn').innerHTML='<span id="loginBtnTxt">Déverrouiller</span><span class="arr">→</span>';
+    if(fails>=5){fails=0;lockUntil=Date.now()+30000;loginError('');startLockout();}
+    else loginError(`Mot de passe incorrect — ${5-fails} essai(s) restant(s)`);}
+};
+function success(){
+  const card=$('#lgCard');card.classList.remove('busy','bad');card.classList.add('ok');
+  $('#loginBtn').innerHTML='✓ Accès autorisé';vizKick(3);
+  setTimeout(()=>{$('#login').classList.add('out');enter();},650);
+  setTimeout(()=>$('#login').classList.add('hidden'),1250);
+}
+function enter(){$('#app').classList.remove('hidden');applyPerms();go(location.hash.slice(1)||'dash');resetIdle();
+  if(ME&&!ME.admin)toast('Bienvenue '+ME.name+' 👋');
+  // la cloche sonne s'il y a des rappels urgents
+  if(BELL.some(r=>r.lvl==='urgent'||r.lvl==='warn')){const b=$('#bellBtn');b.classList.remove('ring');void b.offsetWidth;b.classList.add('ring');}}
+function lock(){closeModal();ME=null;$('#app').classList.add('hidden');setupLogin();}
+
+// visualiseur audio animé (fond de l'écran de connexion)
+const viz=$('#viz'),vctx=viz.getContext('2d');let energy=0,vt=0;
+function vizKick(n=1){energy=Math.min(2.5,energy+.6*n);}
+function vizDraw(){
+  requestAnimationFrame(vizDraw);
+  if($('#login').classList.contains('hidden'))return;
+  const dpr=window.devicePixelRatio||1,W=viz.clientWidth,H=viz.clientHeight;
+  if(viz.width!==W*dpr){viz.width=W*dpr;viz.height=H*dpr;}
+  vctx.setTransform(dpr,0,0,dpr,0,0);vctx.clearRect(0,0,W,H);
+  vt+=.016;energy*=.96;
+  const n=Math.floor(W/14),bw=8,g=vctx.createLinearGradient(0,H,0,0);
+  g.addColorStop(0,'#8b5cf6');g.addColorStop(.6,'#6366f1');g.addColorStop(1,'#22d3ee');vctx.fillStyle=g;
+  for(let i=0;i<n;i++){
+    const x=i*14+3,k=i/n;
+    const base=.18+.14*Math.sin(vt*1.7+k*9)+.1*Math.sin(vt*3.1+k*23)+.06*Math.sin(vt*5.3+k*41);
+    const beat=Math.pow(Math.max(0,Math.sin(vt*4.2)),8)*.18;
+    const h=Math.max(.03,(base+beat)*(1+energy*.9))*H*.75;
+    vctx.globalAlpha=.35+.5*(1-Math.abs(k-.5)*1.4);
+    vctx.beginPath();vctx.roundRect?vctx.roundRect(x,H-h,bw,h,4):vctx.rect(x,H-h,bw,h);vctx.fill();
+  }
+  vctx.globalAlpha=1;
+}
+vizDraw();
+$('#lockBtn').onclick=lock;
+// verrouillage auto après 15 min d'inactivité
+let idleT;function resetIdle(){clearTimeout(idleT);idleT=setTimeout(()=>{if(!$('#app').classList.contains('hidden')){lock();toast('Verrouillé automatiquement');}},15*60*1000);}
+['click','keydown','mousemove','touchstart'].forEach(ev=>document.addEventListener(ev,resetIdle,{passive:true}));
+
+/* ================= ROUTER ================= */
+let current='dash';
+document.querySelectorAll('nav a[data-v]').forEach(a=>a.onclick=()=>go(a.dataset.v));
+function go(v){
+  if(!VIEWS[v])v='dash';
+  if(!canSee(v)){v=VIEW_ORDER.find(canSee)||'settings';}
+  current=v;location.hash=v;
+  document.querySelectorAll('nav a[data-v]').forEach(a=>a.classList.toggle('active',a.dataset.v===v));
+  $('#brandName').textContent=DB.settings.name||'Gestion DJ';
+  refreshClientList();closeBell();VIEWS[v]();renderBell();window.scrollTo(0,0);
+  $('#abDate').textContent=new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+const rerender=()=>VIEWS[current]();
+
+/* ================= DASHBOARD ================= */
+const VIEWS={};
+VIEWS.dash=()=>{
+  const t=todayStr(),m=ym(t);
+  const active=DB.events.filter(e=>e.status!=='annule');
+  const monthEv=active.filter(e=>ym(e.date)===m);
+  const upcoming=active.filter(e=>e.date>=t&&e.status!=='termine').sort((a,b)=>(a.date+a.start).localeCompare(b.date+b.start));
+  let cashMonth=0;DB.events.forEach(e=>(e.payments||[]).forEach(p=>{if(ym(p.date)===m)cashMonth+=+p.amount||0;}));
+  const expMonth=DB.expenses.filter(x=>ym(x.date)===m).reduce((a,x)=>a+(+x.amount||0),0)+teamPayments(d=>ym(d)===m).reduce((a,x)=>a+x.amount,0);
+  const toCollect=active.reduce((a,e)=>a+rest(e),0);
+  const next=upcoming[0];
+  const daysTo=next?Math.round((new Date(next.date+'T12:00')-new Date(t+'T12:00'))/864e5):null;
+
+  // 6 derniers mois
+  const months=[];const now=new Date();
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({k:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),l:MONTHS[d.getMonth()],v:0});}
+  DB.events.forEach(e=>(e.payments||[]).forEach(p=>{const mm=months.find(x=>x.k===ym(p.date));if(mm)mm.v+=+p.amount||0;}));
+  const max=Math.max(1,...months.map(x=>x.v));
+  const unpaid=active.filter(e=>rest(e)>0&&e.date<t).sort((a,b)=>a.date.localeCompare(b.date));
+
+  $('#view').innerHTML=`
+  <div class="top"><div><h2>Salam ${esc(DB.settings.name||'DJ')} 👋</h2><div class="sub">${new Date().toLocaleDateString(LOC(),{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div></div>
+  <button class="btn" onclick="eventForm()">+ Nouvelle réservation</button></div>
+  <div class="grid kpis">
+    <div class="card kpi"><div class="lbl">Événements ce mois</div><div class="val">${monthEv.length}</div><div class="hint">${upcoming.length} à venir au total</div></div>
+    <div class="card kpi"><div class="lbl">Encaissé ce mois</div><div class="val pos">${DA(cashMonth)}</div><div class="hint">Dépenses : ${DA(expMonth)}</div></div>
+    <div class="card kpi"><div class="lbl">Bénéfice ce mois</div><div class="val ${cashMonth-expMonth>=0?'pos':'neg'}">${DA(cashMonth-expMonth)}</div><div class="hint">Encaissé − dépenses</div></div>
+    <div class="card kpi"><div class="lbl">Reste à encaisser</div><div class="val" style="color:var(--warn)">${DA(toCollect)}</div><div class="hint">Toutes réservations</div></div>
+    <div class="card kpi click" style="cursor:pointer" onclick="teamTab='paie';go('team')"><div class="lbl">À payer à l'équipe</div><div class="val" style="color:var(--accent2)">${DA(teamDue(true))}</div><div class="hint">Événements passés · ${DA(teamDue(false))} au total</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><h3>Prochains événements ${next?`<span class="sub">Prochain : ${daysTo===0?"<b style='color:var(--accent2)'>aujourd'hui</b>":daysTo===1?'demain':'dans '+daysTo+' jours'}</span>`:''}</h3>
+      ${upcoming.slice(0,7).map(evItem).join('')||'<div class="empty">Aucun événement à venir</div>'}
+    </div>
+    <div class="grid" style="align-content:start">
+      <div class="card"><h3>Encaissements (6 mois)</h3>
+        <div class="bars">${months.map(x=>`<div class="bar"><div class="vl">${x.v?Math.round(x.v/1000)+'k':''}</div><div class="fill" style="height:${x.v/max*100}%"></div><div class="lb">${x.l}</div></div>`).join('')}</div>
+      </div>
+      <div class="card"><h3>⚠️ Impayés (événements passés)</h3>
+        ${unpaid.length?`<table>${unpaid.slice(0,6).map(e=>`<tr class="click" onclick="eventDetail('${e.id}')"><td>${esc(e.client)}<div class="mut" style="font-size:12px">${fmtDate(e.date)}</div></td><td class="money neg" style="text-align:right">${DA(rest(e))}</td></tr>`).join('')}</table>`:'<div class="empty">Tout est payé 👍</div>'}
+      </div>
+    </div>
+  </div>`;
+};
+function evItem(e){
+  const[y,m,d]=e.date.split('-');
+  return `<div class="ev-item" onclick="eventDetail('${e.id}')">
+    <div class="date-box"><div class="d">${d}</div><div class="m">${MONTHS[+m-1]}</div></div>
+    <div class="info"><div class="t">${esc(e.type)} — ${esc(e.client)}</div>
+    <div class="s">${dayName(e.date)} ${e.start?'· '+e.start:''} · ${esc(e.venue||'')} ${e.wilaya?'('+esc(e.wilaya)+')':''}${packOf(e)?' · 📦 '+esc(packOf(e).name):''}${(e.staff||[]).length?' · 👥 '+e.staff.length:''}</div></div>
+    <div style="text-align:right">${badge(e.status)}<div class="s mut" style="margin-top:4px">${rest(e)>0?'Reste '+DA(rest(e)):'<span class="pos">Payé</span>'}</div></div></div>`;
+}
+
+/* ================= EVENTS ================= */
+let evFilter={q:'',status:'',period:'avenir'};
+VIEWS.events=()=>{
+  $('#view').innerHTML=`
+  <div class="top"><div><h2>Événements</h2><div class="sub">Réservations, acomptes et paiements</div></div>
+  <button class="btn" onclick="eventForm()">+ Nouvelle réservation</button></div>
+  <div class="toolbar">
+    <input id="fq" placeholder="🔍 Rechercher client, salle, wilaya…" value="${esc(evFilter.q)}">
+    <select id="fs"><option value="">Tous statuts</option>${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${evFilter.status===k?'selected':''}>${v}</option>`).join('')}</select>
+    <select id="fp"><option value="avenir">À venir</option><option value="passe">Passés</option><option value="tous">Tous</option></select>
+  </div>
+  <div class="card" style="padding:0;overflow-x:auto"><table id="evTable"></table></div>`;
+  $('#fp').value=evFilter.period;
+  $('#fq').oninput=e=>{evFilter.q=e.target.value;drawEvents();};
+  $('#fs').onchange=e=>{evFilter.status=e.target.value;drawEvents();};
+  $('#fp').onchange=e=>{evFilter.period=e.target.value;drawEvents();};
+  drawEvents();
+};
+function drawEvents(){
+  const t=todayStr(),q=evFilter.q.toLowerCase();
+  let list=DB.events.filter(e=>{
+    if(evFilter.status&&e.status!==evFilter.status)return false;
+    if(evFilter.period==='avenir'&&e.date<t)return false;
+    if(evFilter.period==='passe'&&e.date>=t)return false;
+    if(q&&![e.client,e.phone,e.venue,e.wilaya,e.type].join(' ').toLowerCase().includes(q))return false;
+    return true;});
+  list.sort((a,b)=>evFilter.period==='passe'?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
+  $('#evTable').innerHTML=`<tr><th>Date</th><th>Client</th><th>Type</th><th>Lieu</th><th>Prix</th><th>Reste</th><th>Statut</th></tr>`+
+   (list.map(e=>`<tr class="click" onclick="eventDetail('${e.id}')">
+    <td><b>${fmtDate(e.date)}</b><div class="mut" style="font-size:12px">${dayName(e.date)} ${e.start||''}</div></td>
+    <td>${esc(e.client)}<div class="mut" style="font-size:12px"><bdi dir="ltr">${esc(e.phone||'')}</bdi></div></td>
+    <td>${esc(e.type)}</td><td>${esc(e.venue||'')}<div class="mut" style="font-size:12px">${esc(e.wilaya||'')}</div></td>
+    <td class="money">${DA(e.price)}</td><td class="money ${rest(e)>0?'neg':'pos'}">${rest(e)>0?DA(rest(e)):'Payé'}</td><td>${badge(e.status)}</td></tr>`).join('')
+   ||`<tr><td colspan="7" class="empty">Aucun événement</td></tr>`);
+}
+
+function eventForm(id,presetDate){
+  const e=id?DB.events.find(x=>x.id===id):{date:presetDate||'',start:'20:00',end:'02:00',status:'confirme',type:'Mariage',services:['Sonorisation','Jeux de lumière'],payments:[]};
+  openModal(`<h3>${id?'Modifier':'Nouvelle'} réservation <button class="x" onclick="closeModal()">×</button></h3>
+  <form id="evForm" class="form">
+    <div class="full"><label>📦 Choisir un pack</label><input type="hidden" name="pack" value="${e.pack||''}">
+      <div class="packpick"><div class="pp ${!e.pack?'on':''}" data-p=""><b>✏️ Sur mesure</b><span>Prix libre</span></div>
+      ${DB.packs.map(p=>`<div class="pp ${e.pack===p.id?'on':''}" data-p="${p.id}" style="--pc:${p.color}"><b>📦 ${esc(p.name)}</b><span>${DA(p.price)}</span></div>`).join('')}
+      ${DB.packs.length?'':'<span class="mut" style="font-size:12px;align-self:center">Créez vos packs dans le menu 📦 Packs</span>'}</div></div>
+    <div><label>Nom du client *</label><input name="client" list="clientNames" required value="${esc(e.client||'')}"></div>
+    <div><label>Téléphone</label><input name="phone" placeholder="05 / 06 / 07 …" value="${esc(e.phone||'')}"></div>
+    <div><label>Type d'événement</label><select name="type">${TYPES.map(t=>`<option ${t===e.type?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div><label>Statut</label><select name="status">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k===e.status?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div><label>Date *</label><input type="date" name="date" required value="${e.date||''}"></div>
+    <div style="display:flex;gap:8px"><div style="flex:1"><label>Début</label><input type="time" name="start" value="${e.start||''}"></div><div style="flex:1"><label>Fin</label><input type="time" name="end" value="${e.end||''}"></div></div>
+    <div id="conflict" class="full hidden warnbox"></div>
+    <div><label>Wilaya</label><input name="wilaya" list="wilayas" value="${esc(e.wilaya||'')}"></div>
+    <div><label>Salle / Adresse</label><input name="venue" placeholder="Salle des fêtes, domicile…" value="${esc(e.venue||'')}"></div>
+    <div><label>Prix total (DA) *</label><input type="number" name="price" min="0" step="500" required value="${e.price||''}"></div>
+    ${id?'':`<div><label>Acompte reçu (DA)</label><input type="number" name="deposit" min="0" step="500" placeholder="0"></div>`}
+    <div class="full"><label>Prestations</label>${svcPicker(e.services)}</div>
+    <div class="full"><label>🧑‍🤝‍🧑 Équipe pour cet événement <span id="staffTotal" style="color:var(--accent2)"></span></label><div id="staffPick" class="staffpick">
+      ${DB.team.filter(m=>m.active!==false||(e.staff||[]).some(s=>s.memberId===m.id)).map(m=>{const s=(e.staff||[]).find(x=>x.memberId===m.id);
+        return `<div class="sp ${s?'on':''}" data-row="${m.id}"><input type="checkbox" data-m="${m.id}" ${s?'checked':''}><span class="avatar-s">${initials(m.name)}</span>
+        <span class="nm"><b>${esc(m.name)}</b><small>${esc(m.role)}${s&&s.paid?' · <span class="pos">payé</span>':''}</small><small class="busy" data-busy="${m.id}"></small></span>
+        <input type="number" class="fee" data-fee="${m.id}" min="0" step="500" value="${s?s.fee:(m.rate||0)}"><span class="mut" style="font-size:12px">DA</span></div>`;}).join('')
+      ||'<span class="mut" style="font-size:13px">Ajoutez vos membres dans le menu 🧑‍🤝‍🧑 Équipe</span>'}</div></div>
+    <div class="full"><label>Notes (chansons demandées, style musical, contact salle…)</label><textarea name="notes" rows="3">${esc(e.notes||'')}</textarea></div>
+  </form>
+  <div class="actions">${id?`<button class="btn bad" onclick="delEvent('${id}')">Supprimer</button>`:''}<button class="btn ghost" onclick="closeModal()">Annuler</button><button class="btn" onclick="saveEvent('${id||''}')">Enregistrer</button></div>`);
+  const f=$('#evForm');
+  const check=()=>{const d=f.date.value,c=$('#conflict');
+    const o=DB.events.filter(x=>x.date===d&&x.id!==id&&x.status!=='annule');
+    if(d&&o.length){c.classList.remove('hidden');c.innerHTML=`⚠️ Attention : vous avez déjà ${o.length} événement(s) le ${fmtDate(d)} : `+o.map(x=>esc(x.client)+' ('+esc(x.start||'?')+')').join(', ');}
+    else c.classList.add('hidden');
+    // membres déjà pris ce jour-là
+    f.querySelectorAll('[data-busy]').forEach(b=>{const mid=b.dataset.busy;const o2=o.filter(x=>(x.staff||[]).some(s=>s.memberId===mid));
+      b.textContent=o2.length?'⚠ déjà sur '+o2.map(x=>x.client).join(', '):'';});};
+  f.date.onchange=check;check();
+  // packs
+  f.querySelectorAll('.pp').forEach(el=>el.onclick=()=>{
+    f.querySelectorAll('.pp').forEach(x=>x.classList.remove('on'));el.classList.add('on');f.pack.value=el.dataset.p;
+    const p=DB.packs.find(x=>x.id===el.dataset.p);if(!p)return;
+    f.price.value=p.price;f.querySelectorAll('[name=svc]').forEach(cb=>cb.checked=(p.services||[]).includes(cb.value));
+    if(p.hours&&f.start.value){const[h,mi]=f.start.value.split(':').map(Number);const t=(h*60+mi+p.hours*60)%1440;f.end.value=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');}
+    toast('Pack « '+p.name+' » appliqué');});
+  // équipe
+  const staffTot=()=>{let t=0,n=0;f.querySelectorAll('[data-m]:checked').forEach(cb=>{n++;t+=+f.querySelector(`[data-fee="${cb.dataset.m}"]`).value||0;});
+    $('#staffTotal').textContent=n?`— ${n} personne(s) · coût ${DA(t)}`:'';};
+  f.querySelectorAll('.sp').forEach(row=>{const cb=row.querySelector('[data-m]');
+    row.onclick=ev=>{if(ev.target===cb||ev.target.classList.contains('fee'))return;cb.checked=!cb.checked;cb.onchange();};
+    cb.onchange=()=>{row.classList.toggle('on',cb.checked);staffTot();};
+    row.querySelector('.fee').oninput=staffTot;});
+  staffTot();
+  f.client.onchange=()=>{const c=DB.clients.find(x=>x.name.toLowerCase()===f.client.value.toLowerCase());if(c&&!f.phone.value){f.phone.value=c.phone||'';if(!f.wilaya.value)f.wilaya.value=c.wilaya||'';}};
+}
+function saveEvent(id){
+  const f=$('#evForm');if(!f.reportValidity())return;
+  const data={client:f.client.value.trim(),phone:f.phone.value.trim(),type:f.type.value,status:f.status.value,date:f.date.value,start:f.start.value,end:f.end.value,
+    wilaya:f.wilaya.value.trim(),venue:f.venue.value.trim(),price:+f.price.value||0,notes:f.notes.value,services:[...f.querySelectorAll('[name=svc]:checked')].map(x=>x.value)};
+  data.pack=f.pack.value;
+  const prev=id?(DB.events.find(x=>x.id===id).staff||[]):[];
+  data.staff=[...f.querySelectorAll('[data-m]:checked')].map(cb=>{const mid=cb.dataset.m,old=prev.find(s=>s.memberId===mid);
+    return{memberId:mid,fee:+f.querySelector(`[data-fee="${mid}"]`).value||0,paid:old?old.paid:false,paidDate:old?old.paidDate:''};});
+  let ev;
+  if(id){ev=DB.events.find(x=>x.id===id);Object.assign(ev,data);}
+  else{ev={id:uid(),created:todayStr(),payments:[],...data};const dep=+f.deposit.value||0;
+    if(dep>0)ev.payments.push({id:uid(),date:todayStr(),amount:dep,note:'Acompte'});DB.events.push(ev);}
+  // client auto
+  let c=DB.clients.find(x=>x.name.toLowerCase()===data.client.toLowerCase()||(data.phone&&x.phone===data.phone));
+  if(!c){c={id:uid(),name:data.client,phone:data.phone,wilaya:data.wilaya,notes:''};DB.clients.push(c);}
+  else{if(data.phone)c.phone=data.phone;if(!c.wilaya)c.wilaya=data.wilaya;}
+  save();closeModal();toast('Réservation enregistrée ✔');rerender();
+}
+function delEvent(id){if(!confirm('Supprimer définitivement cet événement ?'))return;DB.events=DB.events.filter(x=>x.id!==id);save();closeModal();toast('Supprimé');rerender();}
+
+function eventDetail(id){
+  const e=DB.events.find(x=>x.id===id);if(!e)return;
+  const p=paid(e),pct=e.price?Math.min(100,p/e.price*100):0;
+  openModal(`<h3>${esc(e.type)} — ${esc(e.client)} <button class="x" onclick="closeModal()">×</button></h3>
+  <div style="margin-bottom:14px">${badge(e.status)}</div>
+  <div class="detail-grid">
+    <div><span>Date</span>${dayName(e.date)} ${fmtDate(e.date)}</div>
+    <div><span>Horaire</span>${e.start||'?'} → ${e.end||'?'}</div>
+    <div><span>Lieu</span>${esc(e.venue||'—')} ${e.wilaya?'('+esc(e.wilaya)+')':''}</div>
+    <div><span>Téléphone</span><bdi dir="ltr">${esc(e.phone||'—')}</bdi></div>
+    <div><span>Pack</span>${packOf(e)?`<b style="color:${packOf(e).color}">📦 ${esc(packOf(e).name)}</b>`:'Sur mesure'}</div>
+    <div><span>Équipe</span>${(e.staff||[]).length} personne(s) · coût ${DA(staffCost(e))}</div>
+    <div class="full" style="grid-column:1/-1"><span>Prestations</span>${(e.services||[]).map(esc).join(' · ')||'—'}</div>
+    ${e.notes?`<div style="grid-column:1/-1"><span>Notes</span>${esc(e.notes).replace(/\n/g,'<br>')}</div>`:''}
+  </div>
+  <div class="card" style="background:var(--panel2)">
+    <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><div>Prix : <b>${DA(e.price)}</b></div><div>Payé : <b class="pos">${DA(p)}</b></div><div>Reste : <b class="${rest(e)?'neg':'pos'}">${DA(rest(e))}</b></div></div>
+    <div class="progress"><div style="width:${pct}%"></div></div>
+    <table>${(e.payments||[]).map(x=>`<tr><td>${fmtDate(x.date)}</td><td>${esc(x.note||'')}</td><td class="money pos">${DA(x.amount)}</td><td style="text-align:right"><button class="btn ghost sm" onclick="delPay('${e.id}','${x.id}')">✕</button></td></tr>`).join('')||'<tr><td class="mut">Aucun paiement</td></tr>'}</table>
+    <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+      <input type="number" id="payAmt" placeholder="Montant DA" style="flex:1;min-width:120px" value="${rest(e)||''}">
+      <input type="date" id="payDate" value="${todayStr()}" style="width:auto">
+      <input id="payNote" placeholder="Note" style="flex:1;min-width:100px" value="${rest(e)===e.price?'Acompte':'Paiement'}">
+      <button class="btn ok" onclick="addPay('${e.id}')">+ Paiement</button>
+    </div>
+  </div>
+  ${(e.staff||[]).length?`<div class="card" style="background:var(--panel2);margin-top:12px">
+    <h3>🧑‍🤝‍🧑 Équipe <span class="sub">Coût ${DA(staffCost(e))} · Marge <b class="${e.price-staffCost(e)>=0?'pos':'neg'}">${DA(e.price-staffCost(e))}</b></span></h3>
+    <table>${e.staff.map(s=>{const m=member(s.memberId);return `<tr><td><span class="avatar-s">${initials(m?m.name:'?')}</span><b>${esc(m?m.name:'(supprimé)')}</b> <span class="mut" style="font-size:12px">${esc(m?m.role:'')}</span></td>
+      <td class="money">${DA(s.fee)}</td><td style="text-align:right">${m&&m.phone?`<a class="btn ghost sm" target="_blank" href="https://wa.me/${phoneIntl(m.phone)}?text=${encodeURIComponent(staffMsg(e,s))}">💬</a> `:''}
+      <button class="btn sm ${s.paid?'ok':'ghost'}" onclick="toggleStaffPaid('${e.id}','${s.memberId}',true)">${s.paid?'✓ Payé le '+fmtDate(s.paidDate):'Marquer payé'}</button></td></tr>`;}).join('')}</table></div>`:''}
+  <div class="actions">
+    ${e.phone?`<a class="btn ghost" href="tel:${esc(e.phone)}">📞 Appeler</a><a class="btn ghost" target="_blank" href="https://wa.me/${phoneIntl(e.phone)}?text=${encodeURIComponent(waMsg(e))}">💬 WhatsApp</a>`:''}
+    <button class="btn ghost" onclick="printReceipt('${e.id}')">🧾 Reçu / Contrat</button>
+    ${e.status!=='termine'?`<button class="btn ghost" onclick="setStatus('${e.id}','termine')">✔ Marquer terminé</button>`:''}
+    <button class="btn" onclick="eventForm('${e.id}')">✏️ Modifier</button>
+  </div>`);
+}
+function waMsg(e){if(LANG==='ar')return `السلام عليكم ${e.client}، معك ${DB.settings.name||'الـDJ'}. تذكير: ${tr(e.type)} يوم ${dayName(e.date)} ${fmtDate(e.date)}${e.start?' على الساعة '+e.start:''}${e.venue?' – '+e.venue:''}. السعر: ${tr(DA(e.price))}، المدفوع: ${tr(DA(paid(e)))}، الباقي: ${tr(DA(rest(e)))}. شكراً!`;
+  return `Salam ${e.client}, c'est ${DB.settings.name||'votre DJ'}. Rappel : ${e.type} le ${dayName(e.date)} ${fmtDate(e.date)}${e.start?' à '+e.start:''}${e.venue?' – '+e.venue:''}. Prix : ${DA(e.price)}, payé : ${DA(paid(e))}, reste : ${DA(rest(e))}. Merci !`;}
+function addPay(id){const e=DB.events.find(x=>x.id===id),a=+$('#payAmt').value;if(!a||a<=0){toast('Montant invalide');return;}
+  e.payments=e.payments||[];e.payments.push({id:uid(),date:$('#payDate').value||todayStr(),amount:a,note:$('#payNote').value});save();toast('Paiement ajouté ✔');eventDetail(id);rerender();}
+function delPay(id,pid){if(!confirm('Supprimer ce paiement ?'))return;const e=DB.events.find(x=>x.id===id);e.payments=e.payments.filter(p=>p.id!==pid);save();eventDetail(id);rerender();}
+function setStatus(id,s){DB.events.find(x=>x.id===id).status=s;save();eventDetail(id);rerender();}
+
+function printReceipt(id){
+  const e=DB.events.find(x=>x.id===id),S=DB.settings;
+  const w=window.open('','_blank');
+  w.document.write(`<html><head><title>Reçu - ${esc(e.client)}</title><style>body{font-family:Segoe UI,Arial;padding:40px;color:#111;max-width:720px;margin:auto}h1{margin:0}table{width:100%;border-collapse:collapse;margin:20px 0}td,th{border:1px solid #ccc;padding:8px;text-align:left}.r{text-align:right}.sig{display:flex;justify-content:space-between;margin-top:60px}.hd{display:flex;justify-content:space-between;border-bottom:3px solid #8b5cf6;padding-bottom:12px;margin-bottom:20px}</style></head><body>
+  <div class="hd"><div><h1>${esc(S.name||'DJ')}</h1><div>${esc(S.phone||'')}</div></div><div style="text-align:right"><b>REÇU / CONTRAT DE PRESTATION</b><div>N° ${e.id.slice(-6).toUpperCase()}</div><div>Établi le ${fmtDate(todayStr())}</div></div></div>
+  <p><b>Client :</b> ${esc(e.client)} ${e.phone?' — Tél : <bdi dir="ltr">'+esc(e.phone)+'</bdi>':''}</p>
+  <table><tr><th>Événement</th><td>${esc(e.type)}</td></tr><tr><th>Date</th><td>${dayName(e.date)} ${fmtDate(e.date)} — ${e.start||''} à ${e.end||''}</td></tr>
+  <tr><th>Formule</th><td>${packOf(e)?esc(packOf(e).name):'Sur mesure'}</td></tr><tr><th>Lieu</th><td>${esc(e.venue||'')} ${esc(e.wilaya||'')}</td></tr><tr><th>Prestations</th><td>${(e.services||[]).map(esc).join(', ')}</td></tr></table>
+  <table><tr><th>Date</th><th>Désignation</th><th class="r">Montant</th></tr>
+  ${(e.payments||[]).map(p=>`<tr><td>${fmtDate(p.date)}</td><td>${esc(p.note||'Paiement')}</td><td class="r">${DA(p.amount)}</td></tr>`).join('')}
+  <tr><th colspan="2">Prix total</th><th class="r">${DA(e.price)}</th></tr><tr><th colspan="2">Total versé</th><th class="r">${DA(paid(e))}</th></tr><tr><th colspan="2">Reste à payer</th><th class="r">${DA(rest(e))}</th></tr></table>
+  <p style="font-size:13px">Le reste est payable au plus tard le jour de l'événement. En cas d'annulation par le client, l'acompte reste acquis.</p>
+  <div class="sig"><div>Signature du DJ</div><div>Signature du client</div></div>
+  <p style="text-align:center;color:#999;font-size:11px;margin-top:50px">Document généré avec Zahini — logiciel de gestion pour DJ</p>
+  <script>window.onload=()=>window.print()<\/script></body></html>`);
+  if(LANG==='ar'){w.document.documentElement.dir='rtl';w.document.title=tr(w.document.title);trTree(w.document.body);}
+  w.document.close();
+}
+
+/* ================= CALENDAR ================= */
+let calD=new Date();calD.setDate(1);
+VIEWS.cal=()=>{
+  const y=calD.getFullYear(),m=calD.getMonth(),t=todayStr();
+  const first=(new Date(y,m,1).getDay()+6)%7; // lundi = 0
+  const start=new Date(y,m,1-first);
+  let cells='';
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const evs=DB.events.filter(e=>e.date===ds).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+    cells+=`<div class="day ${d.getMonth()!==m?'out':''} ${ds===t?'today':''}" onclick="calDay('${ds}')"><div class="num">${d.getDate()}</div>
+      ${evs.map(e=>`<div class="pill p-${e.status}" onclick="event.stopPropagation();eventDetail('${e.id}')">${e.start?e.start+' ':''}${esc(e.client)}</div>`).join('')}</div>`;
+    if(i>=34&&d.getMonth()!==m&&i%7===6)break;
+  }
+  const cnt=DB.events.filter(e=>ym(e.date)===`${y}-${String(m+1).padStart(2,'0')}`&&e.status!=='annule').length;
+  $('#view').innerHTML=`<div class="top"><div><h2>${MONTHS_FULL[m]} ${y}</h2><div class="sub">${cnt} événement(s) · cliquez sur un jour pour réserver</div></div>
+   <div style="display:flex;gap:8px"><button class="btn ghost" onclick="calMove(-1)">◀</button><button class="btn ghost" onclick="calMove(0)">Aujourd'hui</button><button class="btn ghost" onclick="calMove(1)">▶</button></div></div>
+   <div class="cal">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>`;
+};
+function calMove(n){if(n===0){calD=new Date();calD.setDate(1);}else calD.setMonth(calD.getMonth()+n);VIEWS.cal();}
+function calDay(ds){eventForm(null,ds);}
+
+/* ================= CLIENTS ================= */
+let clQ='';
+VIEWS.clients=()=>{
+  $('#view').innerHTML=`<div class="top"><div><h2>Clients</h2><div class="sub">${DB.clients.length} client(s) — créés automatiquement à chaque réservation</div></div>
+  <button class="btn" onclick="clientForm()">+ Nouveau client</button></div>
+  <div class="toolbar"><input id="cq" placeholder="🔍 Rechercher nom, téléphone, wilaya…" value="${esc(clQ)}"></div>
+  <div class="card" style="padding:0;overflow-x:auto"><table id="clTable"></table></div>`;
+  $('#cq').oninput=e=>{clQ=e.target.value;drawClients();};drawClients();
+};
+function clientEvents(c){return DB.events.filter(e=>e.client.toLowerCase()===c.name.toLowerCase()||(c.phone&&e.phone===c.phone));}
+function drawClients(){
+  const q=clQ.toLowerCase();
+  const list=DB.clients.filter(c=>!q||[c.name,c.phone,c.wilaya].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('#clTable').innerHTML=`<tr><th>Nom</th><th>Téléphone</th><th>Wilaya</th><th>Événements</th><th>Total versé</th><th>Reste dû</th><th></th></tr>`+
+  (list.map(c=>{const ev=clientEvents(c).filter(e=>e.status!=='annule');const r=ev.reduce((a,e)=>a+rest(e),0);
+    return `<tr><td><b>${esc(c.name)}</b>${c.notes?`<div class="mut" style="font-size:12px">${esc(c.notes)}</div>`:''}</td><td><bdi dir="ltr">${esc(c.phone||'')}</bdi></td><td>${esc(c.wilaya||'')}</td><td>${ev.length}</td>
+    <td class="money pos">${DA(ev.reduce((a,e)=>a+paid(e),0))}</td><td class="money ${r?'neg':'mut'}">${r?DA(r):'—'}</td>
+    <td style="text-align:right;white-space:nowrap">${c.phone?`<a class="btn ghost sm" href="tel:${esc(c.phone)}">📞</a> <a class="btn ghost sm" target="_blank" href="https://wa.me/${phoneIntl(c.phone)}">💬</a> `:''}<button class="btn ghost sm" onclick="clientForm('${c.id}')">✏️</button></td></tr>`;}).join('')
+  ||`<tr><td colspan="7" class="empty">Aucun client</td></tr>`);
+}
+function clientForm(id){
+  const c=id?DB.clients.find(x=>x.id===id):{};
+  const ev=id?clientEvents(c).sort((a,b)=>b.date.localeCompare(a.date)):[];
+  openModal(`<h3>${id?'Client':'Nouveau client'} <button class="x" onclick="closeModal()">×</button></h3>
+  <form id="clForm" class="form">
+    <div><label>Nom *</label><input name="name" required value="${esc(c.name||'')}"></div>
+    <div><label>Téléphone</label><input name="phone" value="${esc(c.phone||'')}"></div>
+    <div><label>Wilaya</label><input name="wilaya" list="wilayas" value="${esc(c.wilaya||'')}"></div>
+    <div><label>Notes</label><input name="notes" value="${esc(c.notes||'')}"></div>
+  </form>
+  ${ev.length?`<h4 style="margin:18px 0 8px">Historique</h4>${ev.map(evItem).join('')}`:''}
+  <div class="actions">${id?`<button class="btn bad" onclick="delClient('${id}')">Supprimer</button>`:''}<button class="btn ghost" onclick="closeModal()">Fermer</button><button class="btn" onclick="saveClient('${id||''}')">Enregistrer</button></div>`);
+}
+function saveClient(id){const f=$('#clForm');if(!f.reportValidity())return;
+  const d={name:f.name.value.trim(),phone:f.phone.value.trim(),wilaya:f.wilaya.value.trim(),notes:f.notes.value.trim()};
+  if(id)Object.assign(DB.clients.find(x=>x.id===id),d);else DB.clients.push({id:uid(),...d});save();closeModal();toast('Client enregistré ✔');rerender();}
+function delClient(id){if(!confirm('Supprimer ce client ? (ses événements sont conservés)'))return;DB.clients=DB.clients.filter(x=>x.id!==id);save();closeModal();rerender();}
+
+/* ================= FINANCES ================= */
+let finM=ym(todayStr());
+VIEWS.finance=()=>{
+  let income=[];DB.events.forEach(e=>(e.payments||[]).forEach(p=>{if(ym(p.date)===finM)income.push({...p,ev:e});}));
+  income.sort((a,b)=>b.date.localeCompare(a.date));
+  const exp=DB.expenses.filter(x=>ym(x.date)===finM).concat(teamPayments(d=>ym(d)===finM)).sort((a,b)=>b.date.localeCompare(a.date));
+  const ti=income.reduce((a,x)=>a+(+x.amount||0),0),te=exp.reduce((a,x)=>a+(+x.amount||0),0);
+  const yr=finM.slice(0,4);let yi=0,ye=0;
+  DB.events.forEach(e=>(e.payments||[]).forEach(p=>{if(p.date.startsWith(yr))yi+=+p.amount||0;}));
+  DB.expenses.forEach(x=>{if(x.date.startsWith(yr))ye+=+x.amount||0;});
+  teamPayments(d=>d.startsWith(yr)).forEach(x=>ye+=x.amount);
+  const byCat={};exp.forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+(+x.amount||0));
+  $('#view').innerHTML=`<div class="top"><div><h2>Finances</h2><div class="sub">Encaissements et dépenses</div></div>
+   <div style="display:flex;gap:8px"><input type="month" id="fm" value="${finM}" style="width:auto"><button class="btn" onclick="expenseForm()">+ Dépense</button></div></div>
+  <div class="grid kpis">
+    <div class="card kpi"><div class="lbl">Encaissé (mois)</div><div class="val pos">${DA(ti)}</div></div>
+    <div class="card kpi"><div class="lbl">Dépenses (mois)</div><div class="val neg">${DA(te)}</div></div>
+    <div class="card kpi"><div class="lbl">Bénéfice (mois)</div><div class="val ${ti-te>=0?'pos':'neg'}">${DA(ti-te)}</div></div>
+    <div class="card kpi"><div class="lbl">Bénéfice année ${yr}</div><div class="val ${yi-ye>=0?'pos':'neg'}">${DA(yi-ye)}</div><div class="hint">${DA(yi)} − ${DA(ye)}</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card"><h3>Encaissements</h3><table>${income.map(x=>`<tr class="click" onclick="eventDetail('${x.ev.id}')"><td>${fmtDate(x.date)}</td><td>${esc(x.ev.client)}<div class="mut" style="font-size:12px">${esc(x.note||'')} · ${esc(x.ev.type)}</div></td><td class="money pos" style="text-align:right">${DA(x.amount)}</td></tr>`).join('')||'<tr><td class="empty">Aucun encaissement ce mois</td></tr>'}</table></div>
+    <div class="card"><h3>Dépenses</h3>
+      ${Object.keys(byCat).length?`<div style="margin-bottom:12px">${Object.entries(byCat).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px"><span>${esc(k)}</span><span>${DA(v)}</span></div><div class="progress" style="margin:0 0 8px;height:5px"><div style="width:${v/te*100}%;background:var(--bad)"></div></div>`).join('')}</div>`:''}
+      <table>${exp.map(x=>`<tr class="click" onclick="${x.team?`eventDetail('${x.ev.id}')`:`expenseForm('${x.id}')`}"><td>${fmtDate(x.date)}</td><td>${x.team?'🧑‍🤝‍🧑 ':''}${esc(x.cat)}<div class="mut" style="font-size:12px">${esc(x.note||'')}</div></td><td class="money neg" style="text-align:right">${DA(x.amount)}</td></tr>`).join('')||'<tr><td class="empty">Aucune dépense ce mois</td></tr>'}</table></div>
+  </div>`;
+  $('#fm').onchange=e=>{finM=e.target.value||ym(todayStr());VIEWS.finance();};
+};
+function expenseForm(id){
+  const x=id?DB.expenses.find(e=>e.id===id):{date:todayStr(),cat:EXP_CATS[0]};
+  openModal(`<h3>${id?'Modifier':'Nouvelle'} dépense <button class="x" onclick="closeModal()">×</button></h3>
+  <form id="exForm" class="form">
+    <div><label>Date</label><input type="date" name="date" required value="${x.date}"></div>
+    <div><label>Montant (DA) *</label><input type="number" name="amount" min="0" required value="${x.amount||''}"></div>
+    <div><label>Catégorie</label><select name="cat">${allExpCats().concat(x.cat&&!allExpCats().includes(x.cat)?[x.cat]:[]).map(c=>`<option value="${esc(c)}" ${c===x.cat?'selected':''}>${catIco(c)} ${esc(c)}</option>`).join('')}</select>
+      <div class="addsvc"><input class="newcat" placeholder="Nouvelle catégorie…" onkeydown="if(event.key==='Enter'){event.preventDefault();addExpCat(this)}"><button type="button" class="btn ghost sm" onclick="addExpCat(this)">+ Ajouter</button></div></div>
+    <div><label>Lié à l'événement (optionnel)</label><select name="ev"><option value="">—</option>${DB.events.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,40).map(e=>`<option value="${e.id}" ${e.id===x.ev?'selected':''}>${fmtDate(e.date)} ${esc(e.client)}</option>`).join('')}</select></div>
+    <div class="full"><label>Description</label><input name="note" value="${esc(x.note||'')}"></div>
+  </form>
+  <div class="actions">${id?`<button class="btn bad" onclick="delExpense('${id}')">Supprimer</button>`:''}<button class="btn ghost" onclick="closeModal()">Annuler</button><button class="btn" onclick="saveExpense('${id||''}')">Enregistrer</button></div>`);
+}
+function saveExpense(id){const f=$('#exForm');if(!f.reportValidity())return;
+  const d={date:f.date.value,amount:+f.amount.value,cat:f.cat.value,ev:f.ev.value,note:f.note.value.trim()};
+  if(id)Object.assign(DB.expenses.find(x=>x.id===id),d);else DB.expenses.push({id:uid(),...d});save();closeModal();toast('Dépense enregistrée ✔');rerender();}
+function delExpense(id){if(!confirm('Supprimer cette dépense ?'))return;DB.expenses=DB.expenses.filter(x=>x.id!==id);save();closeModal();rerender();}
+
+/* ================= GEAR ================= */
+const GEAR_CATS=["Enceintes","Caisson de basse","Table de mixage / Contrôleur","Platines","Micros","Lumières","Effets (fumée, laser…)","Câbles / Accessoires","Ordinateur","Transport","Autre"];
+const ETATS={bon:"Bon état",reparer:"À réparer",panne:"En panne",prete:"Prêté / Loué"};
+VIEWS.gear=()=>{
+  const total=DB.gear.reduce((a,g)=>a+(+g.value||0)*(+g.qty||1),0);
+  const issues=DB.gear.filter(g=>g.state==='reparer'||g.state==='panne').length;
+  $('#view').innerHTML=`<div class="top"><div><h2>Matériel</h2><div class="sub">${DB.gear.length} article(s) · valeur ${DA(total)} ${issues?`· <span class="neg">${issues} à réparer</span>`:''}</div></div>
+  <button class="btn" onclick="gearForm()">+ Ajouter du matériel</button></div>
+  <div class="card" style="padding:0;overflow-x:auto"><table>
+  <tr><th>Article</th><th>Catégorie</th><th>Qté</th><th>État</th><th>Valeur unit.</th><th>Notes</th></tr>
+  ${DB.gear.slice().sort((a,b)=>a.cat.localeCompare(b.cat)).map(g=>`<tr class="click" onclick="gearForm('${g.id}')"><td><b>${esc(g.name)}</b></td><td>${esc(g.cat)}</td><td>${g.qty||1}</td>
+  <td><span class="badge ${g.state==='bon'?'b-confirme':g.state==='prete'?'b-termine':g.state==='reparer'?'b-attente':'b-annule'}">${ETATS[g.state]}</span></td><td class="money">${DA(g.value)}</td><td class="mut">${esc(g.notes||'')}</td></tr>`).join('')
+  ||'<tr><td colspan="6" class="empty">Ajoutez vos enceintes, contrôleur, lumières… pour suivre votre matériel</td></tr>'}</table></div>`;
+};
+function gearForm(id){
+  const g=id?DB.gear.find(x=>x.id===id):{qty:1,state:'bon',cat:GEAR_CATS[0]};
+  openModal(`<h3>${id?'Modifier':'Ajouter'} matériel <button class="x" onclick="closeModal()">×</button></h3>
+  <form id="gForm" class="form">
+    <div class="full"><label>Nom / Modèle *</label><input name="name" required placeholder="ex : Pioneer DDJ-1000, JBL PRX815…" value="${esc(g.name||'')}"></div>
+    <div><label>Catégorie</label><select name="cat">${GEAR_CATS.map(c=>`<option ${c===g.cat?'selected':''}>${c}</option>`).join('')}</select></div>
+    <div><label>État</label><select name="state">${Object.entries(ETATS).map(([k,v])=>`<option value="${k}" ${k===g.state?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div><label>Quantité</label><input type="number" name="qty" min="1" value="${g.qty||1}"></div>
+    <div><label>Valeur unitaire (DA)</label><input type="number" name="value" min="0" value="${g.value||''}"></div>
+    <div class="full"><label>Notes (n° série, date d'achat, prêté à…)</label><input name="notes" value="${esc(g.notes||'')}"></div>
+  </form>
+  <div class="actions">${id?`<button class="btn bad" onclick="delGear('${id}')">Supprimer</button>`:''}<button class="btn ghost" onclick="closeModal()">Annuler</button><button class="btn" onclick="saveGear('${id||''}')">Enregistrer</button></div>`);
+}
+function saveGear(id){const f=$('#gForm');if(!f.reportValidity())return;
+  const d={name:f.name.value.trim(),cat:f.cat.value,state:f.state.value,qty:+f.qty.value||1,value:+f.value.value||0,notes:f.notes.value.trim()};
+  if(id)Object.assign(DB.gear.find(x=>x.id===id),d);else DB.gear.push({id:uid(),...d});save();closeModal();toast('Matériel enregistré ✔');rerender();}
+function delGear(id){if(!confirm('Supprimer cet article ?'))return;DB.gear=DB.gear.filter(x=>x.id!==id);save();closeModal();rerender();}
+
+/* ================= RAPPELS / NOTIFICATIONS ================= */
+let BELL=[];
+const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5);
+function getReminders(){
+  const t=todayStr(),R=[],dis=DB.dismissed||{};
+  const act=DB.events.filter(e=>e.status!=='annule');
+  act.filter(e=>e.date>=t&&daysBetween(t,e.date)<=7).sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||''))).forEach(e=>{
+    const n=daysBetween(t,e.date),when=n===0?"Aujourd'hui":n===1?'Demain':'Dans '+n+' jours',open=`eventDetail('${e.id}')`;
+    if(n<=1&&e.status!=='termine')R.push({key:'ev'+n+e.id,ico:'🎧',lvl:n===0?'urgent':'warn',text:`${when} : ${e.type} — ${e.client}`,sub:`${e.start?e.start+' · ':''}${e.venue||''}${e.wilaya?' ('+e.wilaya+')':''}`,act:open});
+    if(e.status==='attente')R.push({key:'att'+e.id,ico:'⏳',lvl:'warn',text:`À confirmer : ${e.client}`,sub:`${e.type} · ${fmtDate(e.date)}`,act:open});
+    const need=(packOf(e)||{}).crew||0,have=(e.staff||[]).length;
+    if(DB.team.length&&!have)R.push({key:'crew0'+e.id,ico:'🧑‍🤝‍🧑',lvl:n<=2?'urgent':'warn',text:`Pas d'équipe : ${e.client}`,sub:`${e.type} · ${fmtDate(e.date)}`,act:`teamTab='planning';go('team')`});
+    else if(need&&have<need)R.push({key:'crew'+e.id,ico:'🧑‍🤝‍🧑',lvl:'warn',text:`Équipe incomplète (${have}/${need}) : ${e.client}`,sub:`${e.type} · ${fmtDate(e.date)}`,act:`teamTab='planning';go('team')`});
+    if(n<=3&&rest(e)>0)R.push({key:'pay'+e.id,ico:'💰',lvl:'warn',text:`Encaisser ${DA(rest(e))} : ${e.client}`,sub:`Reste à payer avant le ${fmtDate(e.date)}`,act:open});
+  });
+  const late=act.filter(e=>e.date<t&&rest(e)>0);
+  if(late.length)R.push({key:'late',ico:'⚠️',lvl:'urgent',text:`${late.length} client(s) n'ont pas tout payé`,sub:`Total ${DA(late.reduce((a,e)=>a+rest(e),0))}`,act:`evFilter.period='passe';evFilter.status='';go('events')`});
+  const due=teamDue(true);if(due)R.push({key:'team',ico:'💵',lvl:'warn',text:`À payer à l'équipe : ${DA(due)}`,sub:'Événements déjà passés',act:`teamTab='paie';go('team')`});
+  const br=DB.gear.filter(g=>g.state==='reparer'||g.state==='panne');
+  if(br.length)R.push({key:'gear',ico:'🔧',lvl:'info',text:`${br.length} matériel(s) à réparer`,sub:br.slice(0,3).map(g=>g.name).join(', '),act:`go('gear')`});
+  const lb=DB.settings.lastBackup;
+  if(!lb||daysBetween(lb,t)>=7)R.push({key:'backup',ico:'💾',lvl:'info',text:'Pensez à faire une sauvegarde',sub:lb?'Dernière sauvegarde le '+fmtDate(lb):'Aucune sauvegarde pour le moment',act:`go('settings')`});
+  const rank={urgent:0,warn:1,mine:2,info:3};
+  let out=R.filter(r=>dis[r.key]!==t);
+  (DB.reminders||[]).filter(r=>!r.done).forEach(r=>{const n=r.date?daysBetween(t,r.date):null;
+    out.push({mine:true,id:r.id,ico:'📝',lvl:n!==null&&n<0?'urgent':'mine',date:r.date,text:r.text,
+      sub:r.date?(n<0?'En retard · ':n===0?"Aujourd'hui · ":n===1?'Demain · ':'')+fmtDate(r.date):'Sans date'});});
+  return out.sort((a,b)=>rank[a.lvl]-rank[b.lvl]);
+}
+function renderBell(){
+  if(!$('#bellBadge'))return;
+  const R=getReminders(),b=$('#bellBadge');BELL=R;
+  b.textContent=R.length>99?'99+':R.length;b.classList.toggle('hidden',!R.length);
+  b.style.background=R.some(r=>r.lvl==='urgent')?'var(--bad)':'var(--warn)';
+  const p=$('#bellPanel');if(p.classList.contains('hidden'))return;
+  p.innerHTML=`<div class="bp-head"><b>🔔 Rappels (${R.length})</b>${R.some(r=>!r.mine)?`<button class="btn ghost sm" onclick="dismissAll()">Tout masquer aujourd'hui</button>`:''}</div>
+  ${R.map((r,i)=>`<div class="rm ${r.lvl}" onclick="bellAct(${i})"><div class="ri">${r.ico}</div><div class="rt"><b>${esc(r.text)}</b><small>${esc(r.sub||'')}</small></div>
+    <button class="rx" title="${r.mine?'Fait':'Masquer'}" onclick="event.stopPropagation();${r.mine?`doneRem('${r.id}')`:`dismissRem('${r.key}')`}">${r.mine?'✓':'✕'}</button></div>`).join('')
+    ||'<div class="bp-empty">🎉 Aucun rappel. Tout est en ordre !</div>'}
+  <div class="bp-add"><input id="remText" placeholder="Ajouter un rappel… (ex : appeler la salle)" style="flex:1;min-width:170px" onkeydown="if(event.key==='Enter')addRem()">
+    <input type="date" id="remDate" style="width:auto" value="${todayStr()}"><button class="btn sm" onclick="addRem()">+</button></div>`;
+}
+function toggleBell(ev){ev.stopPropagation();const p=$('#bellPanel');p.classList.toggle('hidden');renderBell();}
+function closeBell(){const p=$('#bellPanel');if(p)p.classList.add('hidden');}
+document.addEventListener('click',closeBell);
+function bellAct(i){const r=BELL[i];if(!r||r.mine)return;closeBell();(new Function(r.act))();}
+function dismissRem(k){DB.dismissed=DB.dismissed||{};DB.dismissed[k]=todayStr();save();}
+function dismissAll(){DB.dismissed=DB.dismissed||{};BELL.filter(r=>!r.mine).forEach(r=>DB.dismissed[r.key]=todayStr());save();}
+function doneRem(id){const r=(DB.reminders||[]).find(x=>x.id===id);if(r){r.done=true;save();toast('Rappel terminé ✔');}}
+function addRem(){const t=$('#remText').value.trim();if(!t){$('#remText').focus();return;}
+  DB.reminders=DB.reminders||[];DB.reminders.push({id:uid(),text:t,date:$('#remDate').value||'',done:false});save();toast('Rappel ajouté ✔');setTimeout(()=>$('#remText')&&$('#remText').focus(),50);}
+
+/* ================= DÉPENSES ================= */
+const CAT_ICO={"Transport / Carburant":"⛽","Location matériel":"📦","Équipe / Assistants":"🧑‍🤝‍🧑","Achat matériel":"🛒","Réparation":"🔧","Musique / Logiciels":"🎵","Publicité":"📣","Autre":"📌"};
+let depPeriod=ym(todayStr()),depCat='',depQ='';
+// catégories : celles de base + celles ajoutées par l'utilisateur ({name, ico})
+const allExpCats=()=>EXP_CATS.concat((DB.customExpCats||[]).map(c=>c.name).filter(n=>!EXP_CATS.includes(n)));
+const catIco=c=>CAT_ICO[c]||((DB.customExpCats||[]).find(x=>x.name===c)||{}).ico||'📌';
+function addExpCat(el,ico){const wrap=el.closest('.addsvc'),inp=wrap.querySelector('.newcat'),v=inp.value.trim();if(!v)return;
+  const icoInp=wrap.querySelector('.newcatico');ico=(icoInp&&icoInp.value.trim())||'📌';
+  DB.customExpCats=DB.customExpCats||[];
+  if(!allExpCats().some(c=>c.toLowerCase()===v.toLowerCase())){DB.customExpCats.push({name:v,ico});save();}
+  const sel=wrap.parentElement.querySelector('select[name=cat]');
+  if(sel){if(![...sel.options].some(o=>o.value===v))sel.insertAdjacentHTML('beforeend',`<option value="${esc(v)}">${catIco(v)} ${esc(v)}</option>`);sel.value=v;}
+  inp.value='';if(icoInp)icoInp.value='';toast('Catégorie « '+v+' » ajoutée ✔');if(current==='settings'&&!$('#modalRoot').innerHTML)VIEWS.settings();}
+function delExpCat(i){const c=DB.customExpCats[i];if(!confirm('Retirer la catégorie « '+c.name+' » ? (les dépenses existantes la gardent)'))return;
+  DB.customExpCats.splice(i,1);save();VIEWS.settings();}
+VIEWS.depenses=()=>{
+  const inPer=d=>depPeriod.length===4?d.startsWith(depPeriod):ym(d)===depPeriod;
+  let all=DB.expenses.filter(x=>inPer(x.date)).concat(teamPayments(inPer));
+  const totalAll=all.reduce((a,x)=>a+x.amount*1,0);
+  const byCat={};all.forEach(x=>byCat[x.cat]=(byCat[x.cat]||0)+(+x.amount||0));
+  let list=all.filter(x=>(!depCat||x.cat===depCat)&&(!depQ||(x.note+' '+x.cat).toLowerCase().includes(depQ.toLowerCase()))).sort((a,b)=>b.date.localeCompare(a.date));
+  const top=Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  const teamTot=all.filter(x=>x.team).reduce((a,x)=>a+x.amount,0);
+  // comparaison avec la période précédente
+  let prevTot=null;
+  if(depPeriod.length===7){const[yy,mm]=depPeriod.split('-').map(Number);const pd=new Date(yy,mm-2,1);const pk=pd.getFullYear()+'-'+String(pd.getMonth()+1).padStart(2,'0');
+    prevTot=DB.expenses.filter(x=>ym(x.date)===pk).reduce((a,x)=>a+(+x.amount||0),0)+teamPayments(d=>ym(d)===pk).reduce((a,x)=>a+x.amount,0);}
+  const yrs=[...new Set(DB.expenses.map(x=>x.date.slice(0,4)).concat([todayStr().slice(0,4)]))].sort().reverse();
+  $('#view').innerHTML=`<div class="top"><div><h2>💸 Dépenses</h2><div class="sub">Carburant, location, réparations, équipe… tout ce qui sort de la caisse</div></div>
+   <button class="btn" onclick="expenseForm()">+ Nouvelle dépense</button></div>
+  <div class="toolbar">
+    <input type="month" value="${depPeriod.length===7?depPeriod:''}" onchange="depPeriod=this.value||ym(todayStr());VIEWS.depenses()" style="min-width:0">
+    <select onchange="if(this.value){depPeriod=this.value;VIEWS.depenses()}"><option value="">Année entière…</option>${yrs.map(y=>`<option ${depPeriod===y?'selected':''}>${y}</option>`).join('')}</select>
+    <select onchange="depCat=this.value;VIEWS.depenses()"><option value="">Toutes catégories</option>${allExpCats().map(c=>`<option value="${esc(c)}" ${depCat===c?'selected':''}>${catIco(c)} ${esc(c)}</option>`).join('')}</select>
+    <input placeholder="🔍 Rechercher…" value="${esc(depQ)}" onchange="depQ=this.value;VIEWS.depenses()">
+  </div>
+  <div class="grid kpis">
+    <div class="card kpi"><div class="lbl">Total ${depPeriod.length===4?'année '+depPeriod:MONTHS_FULL[+depPeriod.slice(5)-1]+' '+depPeriod.slice(0,4)}</div><div class="val neg">${DA(totalAll)}</div>
+      <div class="hint">${prevTot===null?all.length+' dépense(s)':prevTot?((totalAll>=prevTot?'▲ +':'▼ ')+Math.round((totalAll-prevTot)/prevTot*100)+'% vs mois précédent'):'—'}</div></div>
+    <div class="card kpi"><div class="lbl">Plus gros poste</div><div class="val" style="font-size:18px">${top[0]?catIco(top[0][0])+' '+esc(top[0][0]):'—'}</div><div class="hint">${top[0]?DA(top[0][1]):''}</div></div>
+    <div class="card kpi"><div class="lbl">Payé à l'équipe</div><div class="val">${DA(teamTot)}</div><div class="hint">Via le menu Équipe</div></div>
+    <div class="card kpi"><div class="lbl">Nombre de dépenses</div><div class="val">${all.length}</div><div class="hint">Moyenne ${DA(all.length?totalAll/all.length:0)}</div></div>
+  </div>
+  <div class="grid two">
+    <div class="card" style="padding:0;overflow-x:auto"><table><tr><th>Date</th><th>Catégorie</th><th>Description</th><th style="text-align:right">Montant</th></tr>
+      ${list.map(x=>`<tr class="click" onclick="${x.team?`eventDetail('${x.ev.id}')`:`expenseForm('${x.id}')`}"><td>${fmtDate(x.date)}</td><td>${catIco(x.cat)} ${esc(x.cat)}</td>
+      <td class="mut">${esc(x.note||'')}${!x.team&&x.ev&&DB.events.find(e=>e.id===x.ev)?' · 🎧 '+esc(DB.events.find(e=>e.id===x.ev).client):''}</td><td class="money neg" style="text-align:right">${DA(x.amount)}</td></tr>`).join('')
+      ||'<tr><td colspan="4" class="empty">Aucune dépense pour cette période</td></tr>'}</table></div>
+    <div class="card"><h3>Répartition par catégorie</h3>${top.map(([c,v])=>`<div class="catbar" style="cursor:pointer" data-c="${esc(c)}" onclick="depCat=depCat===this.dataset.c?'':this.dataset.c;VIEWS.depenses()"><span class="nm" style="${depCat===c?'color:var(--accent2);font-weight:600':''}">${catIco(c)} ${esc(c)}</span><div class="bar2"><div style="width:${v/top[0][1]*100}%"></div></div><span class="v">${DA(v)}</span></div>`).join('')||'<div class="empty">—</div>'}</div>
+  </div>`;
+};
+
+/* ================= PACKS ================= */
+const PACK_COLORS={"#8b5cf6":"Violet","#22d3ee":"Cyan","#f59e0b":"Or","#ec4899":"Rose","#22c55e":"Vert","#94a3b8":"Argent"};
+VIEWS.packs=()=>{
+  const used=id=>DB.events.filter(e=>e.pack===id&&e.status!=='annule');
+  $('#view').innerHTML=`<div class="top"><div><h2>📦 Packs</h2><div class="sub">Vos formules prêtes à choisir en un clic dans chaque réservation</div></div>
+  <button class="btn" onclick="packForm()">+ Nouveau pack</button></div>
+  <div class="grid packs">${DB.packs.slice().sort((a,b)=>a.price-b.price).map(p=>{const u=used(p.id);return `<div class="card pack-card" style="--pc:${p.color}" onclick="packForm('${p.id}')">
+    <div class="pk-ico">📦</div><div class="pk-name">${esc(p.name)}</div><div class="pk-price">${DA(p.price)}</div>
+    ${p.desc?`<div class="pk-desc">${esc(p.desc)}</div>`:''}
+    <ul>${(p.services||[]).map(s=>`<li><span style="color:var(--pc)">✓</span> ${esc(s)}</li>`).join('')}${p.hours?`<li><span style="color:var(--pc)">⏱</span> ${p.hours} heures</li>`:''}${p.crew?`<li><span style="color:var(--pc)">👥</span> ${p.crew} personne(s) d'équipe</li>`:''}</ul>
+    <div class="pk-foot"><span>${u.length} réservation(s)</span><span>${DA(u.reduce((a,e)=>a+(+e.price||0),0))}</span></div></div>`;}).join('')
+  ||'<div class="card empty" style="grid-column:1/-1">Aucun pack. Créez par exemple « Pack Essentiel », « Pack Gold », « Pack Prestige ».</div>'}</div>`;
+};
+function packForm(id){
+  const p=id?DB.packs.find(x=>x.id===id):{color:'#8b5cf6',services:['Sonorisation','Jeux de lumière'],hours:6};
+  openModal(`<h3>${id?'Modifier le':'Nouveau'} pack <button class="x" onclick="closeModal()">×</button></h3>
+  <form id="pkForm" class="form">
+    <div><label>Nom du pack *</label><input name="name" required placeholder="ex : Pack Gold" value="${esc(p.name||'')}"></div>
+    <div><label>Prix (DA) *</label><input type="number" name="price" min="0" step="500" required value="${p.price||''}"></div>
+    <div><label>Durée (heures)</label><input type="number" name="hours" min="0" step="0.5" value="${p.hours||''}"></div>
+    <div><label>Équipe prévue (personnes)</label><input type="number" name="crew" min="0" value="${p.crew||''}"></div>
+    <div class="full"><label>Couleur</label><div class="checks">${Object.entries(PACK_COLORS).map(([c,n])=>`<label><input type="radio" name="color" value="${c}" ${c===p.color?'checked':''}><span style="width:12px;height:12px;border-radius:50%;background:${c};display:inline-block"></span>${n}</label>`).join('')}</div></div>
+    <div class="full"><label>Prestations incluses</label>${svcPicker(p.services)}</div>
+    <div class="full"><label>Description</label><input name="desc" placeholder="ex : Idéal pour les grands mariages" value="${esc(p.desc||'')}"></div>
+  </form>
+  <div class="actions">${id?`<button class="btn bad" onclick="delPack('${id}')">Supprimer</button>`:''}<button class="btn ghost" onclick="closeModal()">Annuler</button><button class="btn" onclick="savePack('${id||''}')">Enregistrer</button></div>`);
+}
+function savePack(id){const f=$('#pkForm');if(!f.reportValidity())return;
+  const d={name:f.name.value.trim(),price:+f.price.value||0,hours:+f.hours.value||0,crew:+f.crew.value||0,color:(f.querySelector('[name=color]:checked')||{}).value||'#8b5cf6',
+    services:[...f.querySelectorAll('[name=svc]:checked')].map(x=>x.value),desc:f.desc.value.trim()};
+  if(id)Object.assign(DB.packs.find(x=>x.id===id),d);else DB.packs.push({id:uid(),...d});save();closeModal();toast('Pack enregistré ✔');rerender();}
+function delPack(id){if(!confirm('Supprimer ce pack ? Les réservations existantes passeront en « Sur mesure ».'))return;
+  DB.packs=DB.packs.filter(x=>x.id!==id);DB.events.forEach(e=>{if(e.pack===id)e.pack='';});save();closeModal();rerender();}
+
+/* ================= ÉQUIPE ================= */
+const ROLES=["Assistant DJ","Technicien son","Technicien lumière","Animateur / MC","Photographe","Vidéaste","Chauffeur","Zorna / Troupe","Serveur / Accueil","Autre"];
+let teamTab='membres',teamFilter='',showPaid=false;
+function staffMsg(e,s){if(LANG==='ar')return `السلام عليكم ${member(s.memberId)?.name||''}، أنت مبرمج يوم ${dayName(e.date)} ${fmtDate(e.date)}${e.start?' على الساعة '+e.start:''} — ${tr(e.type)} ${e.client}${e.venue?' في '+e.venue:''}${e.wilaya?' ('+e.wilaya+')':''}. الأجرة: ${tr(DA(s.fee))}. أكّد من فضلك.`;
+  return `Salam ${member(s.memberId)?.name||''}, tu es programmé(e) le ${dayName(e.date)} ${fmtDate(e.date)}${e.start?' à '+e.start:''} — ${e.type} ${e.client}${e.venue?' à '+e.venue:''}${e.wilaya?' ('+e.wilaya+')':''}. Rémunération : ${DA(s.fee)}. Merci de confirmer.`;}
+function toggleStaffPaid(eid,mid,fromModal){const e=DB.events.find(x=>x.id===eid),s=(e.staff||[]).find(x=>x.memberId===mid);if(!s)return;
+  s.paid=!s.paid;s.paidDate=s.paid?todayStr():'';save();toast(s.paid?'Paiement enregistré ✔':'Paiement annulé');if(fromModal)eventDetail(eid);rerender();}
+function toggleAssign(eid,mid){const e=DB.events.find(x=>x.id===eid),m=member(mid);e.staff=e.staff||[];const i=e.staff.findIndex(s=>s.memberId===mid);
+  if(i>=0){if(e.staff[i].paid&&!confirm('Ce membre est déjà payé pour cet événement. Le retirer quand même ?'))return;e.staff.splice(i,1);}
+  else e.staff.push({memberId:mid,fee:m.rate||0,paid:false,paidDate:''});save();VIEWS.team();}
+function payAll(mid){const t=todayStr();let n=0,tot=0;
+  DB.events.forEach(e=>{if(e.status==='annule'||e.date>t)return;(e.staff||[]).forEach(s=>{if(s.memberId===mid&&!s.paid){n++;tot+=+s.fee||0;}});});
+  if(!n){toast('Rien à payer');return;}
+  if(!confirm(`Marquer ${n} prestation(s) payée(s) pour ${member(mid).name} — total ${DA(tot)} ?`))return;
+  DB.events.forEach(e=>{if(e.status==='annule'||e.date>t)return;(e.staff||[]).forEach(s=>{if(s.memberId===mid&&!s.paid){s.paid=true;s.paidDate=t;}});});save();toast('Payé ✔');VIEWS.team();}
+function memberStats(mid){const t=todayStr();let up=0,due=0,dueFuture=0,paidTot=0,n=0;
+  DB.events.forEach(e=>{if(e.status==='annule')return;(e.staff||[]).forEach(s=>{if(s.memberId!==mid)return;n++;
+    if(e.date>=t)up++;if(s.paid)paidTot+=+s.fee||0;else if(e.date<=t)due+=+s.fee||0;else dueFuture+=+s.fee||0;});});return{up,due,dueFuture,paidTot,n};}
+
+VIEWS.team=()=>{
+  const tabs=[['membres','👤 Membres'],['planning','🗓️ Planning'],['paie','💵 Paiements']];
+  let body='';
+  if(teamTab==='membres')body=teamMembers();else if(teamTab==='planning')body=teamPlanning();else body=teamPay();
+  $('#view').innerHTML=`<div class="top"><div><h2>🧑‍🤝‍🧑 Équipe</h2><div class="sub">${DB.team.filter(m=>m.active!==false).length} membre(s) actif(s) · à payer : <b style="color:var(--accent2)">${DA(teamDue(true))}</b></div></div>
+  <button class="btn" onclick="memberForm()">+ Nouveau membre</button></div>
+  <div class="tabs">${tabs.map(([k,l])=>`<button class="${teamTab===k?'on':''}" onclick="teamTab='${k}';VIEWS.team()">${l}</button>`).join('')}</div>${body}`;
+};
+function teamMembers(){
+  return `<div class="grid members">${DB.team.slice().sort((a,b)=>(b.active!==false)-(a.active!==false)||a.name.localeCompare(b.name)).map(m=>{const st=memberStats(m.id);return `
+  <div class="card mcard ${m.active===false?'off':''}">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="avatar-s lg">${initials(m.name)}</span>
+      <div style="flex:1;min-width:0"><b style="font-size:15px">${esc(m.name)}</b><div class="mut" style="font-size:12px">${esc(m.role)}${m.active===false?' · inactif':''}</div></div>
+      <button class="btn ghost sm" onclick="memberForm('${m.id}')">✏️</button></div>
+    <div class="mstats"><div><span>Tarif / soirée</span><b>${DA(m.rate)}</b></div><div><span>À venir</span><b>${st.up}</b></div>
+      <div><span>À payer</span><b class="${st.due?'neg':'mut'}">${DA(st.due)}</b></div><div><span>Déjà payé</span><b class="pos">${DA(st.paidTot)}</b></div></div>
+    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap">${m.phone?`<a class="btn ghost sm" href="tel:${esc(m.phone)}">📞 <bdi dir="ltr">${esc(m.phone)}</bdi></a><a class="btn ghost sm" target="_blank" href="https://wa.me/${phoneIntl(m.phone)}">💬</a>`:''}
+      ${st.due?`<button class="btn ok sm" onclick="payAll('${m.id}')">💵 Tout payer (${DA(st.due)})</button>`:''}</div>
+  </div>`;}).join('')||'<div class="card empty" style="grid-column:1/-1">Ajoutez vos assistants, techniciens, MC, photographe, chauffeur…</div>'}</div>`;
+}
+let planView='tableau',planMember='',planD=new Date();planD.setDate(1);
+function teamPlanning(){
+  const sw=`<div class="viewsw"><div class="tabs" style="margin:0">
+    <button class="${planView==='tableau'?'on':''}" onclick="planView='tableau';VIEWS.team()">▦ Tableau</button>
+    <button class="${planView==='calendrier'?'on':''}" onclick="planView='calendrier';VIEWS.team()">📅 Calendrier</button></div>
+    ${planView==='calendrier'?`<select style="width:auto" onchange="planMember=this.value;VIEWS.team()"><option value="">Toute l'équipe</option>${DB.team.map(m=>`<option value="${m.id}" ${planMember===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>`:''}</div>`;
+  return sw+(planView==='calendrier'?teamPlanCal():teamPlanTable());
+}
+function planMove(n){if(n===0){planD=new Date();planD.setDate(1);}else planD.setMonth(planD.getMonth()+n);VIEWS.team();}
+function teamPlanCal(){
+  const y=planD.getFullYear(),m=planD.getMonth(),t=todayStr();
+  const first=(new Date(y,m,1).getDay()+6)%7,start=new Date(y,m,1-first);
+  let cells='',nbMem=0,fee=0;
+  for(let i=0;i<42;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const ds=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    const evs=DB.events.filter(e=>e.date===ds&&e.status!=='annule').sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+    // membres présents sur plusieurs événements ce jour-là
+    const cnt={};evs.forEach(e=>(e.staff||[]).forEach(s=>cnt[s.memberId]=(cnt[s.memberId]||0)+1));
+    cells+=`<div class="day ${d.getMonth()!==m?'out':''} ${ds===t?'today':''}" style="cursor:default"><div class="num">${d.getDate()}</div>
+      ${evs.map(e=>{const mine=!planMember||(e.staff||[]).some(s=>s.memberId===planMember);
+        if(mine&&planMember&&d.getMonth()===m){nbMem++;fee+=+((e.staff||[]).find(s=>s.memberId===planMember)||{}).fee||0;}
+        const pk=packOf(e);
+        return `<div class="pev ${mine?'':'dim'} ${(e.staff||[]).length?'':'empty-crew'}" style="${pk?'border-left-color:'+pk.color:''}" onclick="eventDetail('${e.id}')" title="${esc(e.type)} — ${esc(e.client)}">
+          <div class="t">${e.start?'<b>'+e.start+'</b> ':''}${esc(e.client)}</div>
+          <div class="avs">${(e.staff||[]).map(s=>{const mb=member(s.memberId);return `<span class="${cnt[s.memberId]>1?'bz':''}" title="${esc(mb?mb.name+' — '+mb.role:'')}${cnt[s.memberId]>1?' (2 événements ce jour)':''}">${initials(mb?mb.name:'?')}</span>`;}).join('')||'<em style="color:var(--bad);font-size:10px">aucune équipe</em>'}</div></div>`;}).join('')}</div>`;
+    if(i>=34&&d.getMonth()!==m&&i%7===6)break;
+  }
+  const mb=member(planMember);
+  return `<div class="top" style="margin-bottom:12px"><div><h3 style="font-size:18px">${MONTHS_FULL[m]} ${y}</h3>
+    <div class="sub">${mb?`${esc(mb.name)} : <b>${nbMem}</b> événement(s) ce mois · ${DA(fee)}`:'Initiales = membres affectés · <span style="color:var(--warn)">orange</span> = 2 événements le même jour · bordure rouge = pas d\'équipe'}</div></div>
+    <div style="display:flex;gap:8px"><button class="btn ghost" onclick="planMove(-1)">◀</button><button class="btn ghost" onclick="planMove(0)">Aujourd'hui</button><button class="btn ghost" onclick="planMove(1)">▶</button></div></div>
+    <div class="cal">${['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'].map(x=>`<div class="hd">${x}</div>`).join('')}${cells}</div>`;
+}
+function teamPlanTable(){
+  const t=todayStr(),mem=DB.team.filter(m=>m.active!==false);
+  const evs=DB.events.filter(e=>e.date>=t&&e.status!=='annule').sort((a,b)=>(a.date+(a.start||'')).localeCompare(b.date+(b.start||''))).slice(0,30);
+  if(!mem.length)return '<div class="card empty">Ajoutez d\'abord des membres d\'équipe.</div>';
+  if(!evs.length)return '<div class="card empty">Aucun événement à venir.</div>';
+  return `<p class="mut" style="margin-bottom:10px;font-size:13px">Cliquez sur une case pour affecter / retirer un membre. <span style="color:var(--warn)">Orange</span> = déjà pris sur un autre événement le même jour.</p>
+  <div class="card" style="padding:0;overflow-x:auto"><table class="matrix"><tr><th>Événement</th>${mem.map(m=>`<th title="${esc(m.role)}"><span class="avatar-s">${initials(m.name)}</span><div style="font-size:11px;margin-top:4px">${esc(m.name.split(' ')[0])}</div></th>`).join('')}<th>Équipe</th></tr>
+  ${evs.map(e=>{const same=DB.events.filter(x=>x.date===e.date&&x.id!==e.id&&x.status!=='annule');
+    const need=packOf(e)?.crew||0,have=(e.staff||[]).length;
+    return `<tr><td class="click" style="cursor:pointer" onclick="eventDetail('${e.id}')"><b>${fmtDate(e.date)}</b> <span class="mut" style="font-size:12px">${dayName(e.date).slice(0,3)}. ${e.start||''}</span><div style="font-size:12px">${esc(e.type)} — ${esc(e.client)}${packOf(e)?` <span style="color:${packOf(e).color}">📦 ${esc(packOf(e).name)}</span>`:''}</div></td>
+    ${mem.map(m=>{const on=(e.staff||[]).some(s=>s.memberId===m.id),busy=same.some(x=>(x.staff||[]).some(s=>s.memberId===m.id));
+      return `<td><button class="cell ${on?'on':''} ${busy?'busy':''}" title="${busy?'Déjà pris ce jour':''}" onclick="toggleAssign('${e.id}','${m.id}')">${on?'✓':busy?'!':''}</button></td>`;}).join('')}
+    <td><b class="${need&&have<need?'neg':''}">${have}${need?'/'+need:''}</b></td></tr>`;}).join('')}</table></div>`;
+}
+function teamPay(){
+  const t=todayStr();let rows=[];
+  DB.events.forEach(e=>{if(e.status==='annule')return;(e.staff||[]).forEach(s=>{if(teamFilter&&s.memberId!==teamFilter)return;if(!showPaid&&s.paid)return;rows.push({e,s,m:member(s.memberId)});});});
+  rows.sort((a,b)=>(a.s.paid-b.s.paid)||((a.e.date>t)-(b.e.date>t))||a.e.date.localeCompare(b.e.date));
+  const tot=rows.filter(r=>!r.s.paid&&r.e.date<=t).reduce((a,r)=>a+(+r.s.fee||0),0);
+  return `<div class="toolbar"><select onchange="teamFilter=this.value;VIEWS.team()"><option value="">Tous les membres</option>${DB.team.map(m=>`<option value="${m.id}" ${teamFilter===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select>
+    <label class="checks" style="margin:0"><label><input type="checkbox" ${showPaid?'checked':''} onchange="showPaid=this.checked;VIEWS.team()">Afficher aussi les payés</label></label>
+    ${teamFilter&&tot?`<button class="btn ok" onclick="payAll('${teamFilter}')">💵 Tout payer — ${DA(tot)}</button>`:''}</div>
+  <div class="card" style="padding:0;overflow-x:auto"><table><tr><th>Date</th><th>Membre</th><th>Événement</th><th>Montant</th><th>Statut</th><th></th></tr>
+  ${rows.map(({e,s,m})=>`<tr><td><b>${fmtDate(e.date)}</b>${e.date>t?'<div class="mut" style="font-size:11px">à venir</div>':''}</td>
+    <td><span class="avatar-s">${initials(m?m.name:'?')}</span>${esc(m?m.name:'(supprimé)')}<div class="mut" style="font-size:11px;margin-left:38px">${esc(m?m.role:'')}</div></td>
+    <td class="click" style="cursor:pointer" onclick="eventDetail('${e.id}')">${esc(e.type)} — ${esc(e.client)}</td><td class="money">${DA(s.fee)}</td>
+    <td>${s.paid?`<span class="badge b-confirme">Payé le ${fmtDate(s.paidDate)}</span>`:e.date<=t?'<span class="badge b-annule">À payer</span>':'<span class="badge b-attente">Prévu</span>'}</td>
+    <td style="text-align:right"><button class="btn sm ${s.paid?'ghost':'ok'}" onclick="toggleStaffPaid('${e.id}','${s.memberId}')">${s.paid?'Annuler':'💵 Payer'}</button></td></tr>`).join('')
+  ||'<tr><td colspan="6" class="empty">Aucun paiement en attente 👍</td></tr>'}</table></div>`;
+}
+function memberForm(id){
+  const m=id?member(id):{role:ROLES[0],active:true};
+  openModal(`<h3>${id?'Modifier le':'Nouveau'} membre <button class="x" onclick="closeModal()">×</button></h3>
+  <form id="mForm" class="form">
+    <div><label>Nom *</label><input name="name" required value="${esc(m.name||'')}"></div>
+    <div><label>Rôle</label><select name="role">${ROLES.map(r=>`<option ${r===m.role?'selected':''}>${r}</option>`).join('')}</select></div>
+    <div><label>Téléphone</label><input name="phone" value="${esc(m.phone||'')}"></div>
+    <div><label>Tarif par soirée (DA)</label><input type="number" name="rate" min="0" step="500" value="${m.rate||''}"></div>
+    <div class="full"><label>Notes</label><input name="notes" value="${esc(m.notes||'')}"></div>
+    <div class="full checks"><label><input type="checkbox" name="active" ${m.active!==false?'checked':''}>Membre actif (apparaît dans les réservations)</label></div>
+  </form>
+  <div class="actions">${id?`<button class="btn bad" onclick="delMember('${id}')">Supprimer</button>`:''}<button class="btn ghost" onclick="closeModal()">Annuler</button><button class="btn" onclick="saveMember('${id||''}')">Enregistrer</button></div>`);
+}
+function saveMember(id){const f=$('#mForm');if(!f.reportValidity())return;
+  const d={name:f.name.value.trim(),role:f.role.value,phone:f.phone.value.trim(),rate:+f.rate.value||0,notes:f.notes.value.trim(),active:f.active.checked};
+  if(id)Object.assign(member(id),d);else DB.team.push({id:uid(),...d});save();closeModal();toast('Membre enregistré ✔');rerender();}
+function delMember(id){const n=DB.events.filter(e=>(e.staff||[]).some(s=>s.memberId===id)).length;
+  if(!confirm(n?`Ce membre est affecté à ${n} événement(s). Le supprimer quand même ? (Conseil : décochez plutôt « actif »)`:'Supprimer ce membre ?'))return;
+  DB.team=DB.team.filter(x=>x.id!==id);DB.events.forEach(e=>{if(e.staff)e.staff=e.staff.filter(s=>s.memberId!==id);});save();closeModal();rerender();}
+
+/* ================= SETTINGS ================= */
+VIEWS.settings=()=>{
+  const S=DB.settings;
+  const passCard=`<div class="card"><h3>Changer le mot de passe</h3>
+      <div class="form" style="grid-template-columns:1fr"><div><label>Mot de passe actuel</label><input type="password" id="pOld"></div>
+      <div><label>Nouveau mot de passe</label><input type="password" id="pNew"></div><div><label>Confirmer</label><input type="password" id="pNew2"></div></div>
+      <div class="actions"><button class="btn" onclick="changePass()">Changer</button></div></div>`;
+  const langCard=`<div class="card"><h3>🌐 Langue / اللغة</h3>
+      <div style="display:flex;gap:8px"><button class="btn ${LANG==='fr'?'':'ghost'}" onclick="setLang('fr')">🇫🇷 Français</button><button class="btn ${LANG==='ar'?'':'ghost'}" onclick="setLang('ar')">🇩🇿 العربية</button></div></div>`;
+  if(ME&&!ME.admin){
+    $('#view').innerHTML=`<div class="top"><div><h2>Paramètres</h2><div class="sub">👤 ${esc(ME.name)} · ${esc(roleLabel(ME))}</div></div></div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">${passCard}${langCard}
+    <div class="card"><h3>🔐 Mes accès</h3>${permSummary(ME)}</div></div>`;return;}
+  $('#view').innerHTML=`<div class="top"><div><h2>Paramètres</h2></div></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr))">
+    <div class="card"><h3>Mon profil</h3>
+      <div class="form" style="grid-template-columns:1fr"><div><label>Nom de DJ / Entreprise</label><input id="sName" value="${esc(S.name)}"></div>
+      <div><label>Téléphone (affiché sur les reçus)</label><input id="sPhone" value="${esc(S.phone)}"></div></div>
+      <div class="actions"><button class="btn" onclick="saveProfile()">Enregistrer</button></div></div>
+    <div class="card"><h3>Changer le mot de passe</h3>
+      <div class="form" style="grid-template-columns:1fr"><div><label>Mot de passe actuel</label><input type="password" id="pOld"></div>
+      <div><label>Nouveau mot de passe</label><input type="password" id="pNew"></div><div><label>Confirmer</label><input type="password" id="pNew2"></div></div>
+      <div class="actions"><button class="btn" onclick="changePass()">Changer</button></div></div>
+    <div class="card"><h3>Sauvegarde des données</h3>
+      <p class="mut" style="margin-bottom:12px">Vos données sont enregistrées sur cet ordinateur, dans ce navigateur. Faites une sauvegarde régulièrement (clé USB, Google Drive…).</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" onclick="exportData()">⬇ Exporter la sauvegarde</button>
+      <label class="btn ghost" style="margin:0;color:var(--text);font-size:14px">⬆ Importer<input type="file" accept=".json" onchange="importData(this)" class="hidden"></label></div>
+      <p class="mut" style="margin-top:12px;font-size:12px">${DB.events.length} événements · ${DB.clients.length} clients · ${DB.expenses.length} dépenses · ${DB.gear.length} matériels</p></div>
+    <div class="card"><h3>🎛️ Prestations</h3>
+      <p class="mut" style="margin-bottom:10px;font-size:13px">Les prestations de base sont toujours disponibles. Ajoutez les vôtres : elles apparaîtront dans les réservations et les packs.</p>
+      <div class="checks" style="margin-bottom:10px">${SERVICES.map(s=>`<label style="cursor:default">🔒 ${esc(s)}</label>`).join('')}
+      ${(DB.customServices||[]).map((s,i)=>`<label style="border-color:var(--accent)">${esc(s)} <span style="cursor:pointer;color:var(--bad);margin-left:4px" onclick="delService(${i})">✕</span></label>`).join('')}</div>
+      <div class="addsvc"><input class="newsvc" placeholder="Nouvelle prestation…" onkeydown="if(event.key==='Enter'){event.preventDefault();addService(this)}"><button type="button" class="btn sm" onclick="addService(this)">+ Ajouter</button></div></div>
+    <div class="card"><h3>💸 Catégories de dépenses</h3>
+      <p class="mut" style="margin-bottom:10px;font-size:13px">Les catégories de base restent toujours. Ajoutez les vôtres avec une icône (emoji).</p>
+      <div class="checks" style="margin-bottom:10px">${EXP_CATS.map(c=>`<label style="cursor:default">${catIco(c)} ${esc(c)}</label>`).join('')}
+      ${(DB.customExpCats||[]).map((c,i)=>`<label style="border-color:var(--accent)">${esc(c.ico)} ${esc(c.name)} <span style="cursor:pointer;color:var(--bad);margin-left:4px" onclick="delExpCat(${i})">✕</span></label>`).join('')}</div>
+      <div class="addsvc"><input class="newcatico" placeholder="🍽️" maxlength="4" style="width:60px;flex:none;text-align:center"><input class="newcat" placeholder="Nouvelle catégorie…" onkeydown="if(event.key==='Enter'){event.preventDefault();addExpCat(this)}"><button type="button" class="btn sm" onclick="addExpCat(this)">+ Ajouter</button></div></div>
+    <div class="card"><h3>🌐 Langue / اللغة</h3>
+      <div style="display:flex;gap:8px"><button class="btn ${LANG==='fr'?'':'ghost'}" onclick="setLang('fr')">🇫🇷 Français</button><button class="btn ${LANG==='ar'?'':'ghost'}" onclick="setLang('ar')">🇩🇿 العربية</button></div></div>
+    <div class="card"><h3 class="neg">Zone dangereuse</h3>
+      <p class="mut" style="margin-bottom:12px">Efface toutes les données et le mot de passe. Exportez une sauvegarde avant.</p>
+      <button class="btn bad" onclick="resetAll()">Tout effacer</button></div>
+  </div>`;
+};
+function saveProfile(){DB.settings.name=$('#sName').value.trim();DB.settings.phone=$('#sPhone').value.trim();save();$('#brandName').textContent=DB.settings.name||'Gestion DJ';toast('Profil enregistré ✔');}
+async function changePass(){
+  if(await hash($('#pOld').value)!==ME.pass){toast('Mot de passe actuel incorrect');return;}
+  const n=$('#pNew').value;if(n.length<4){toast('Minimum 4 caractères');return;}if(n!==$('#pNew2').value){toast('Confirmation différente');return;}
+  const h=await hash(n);if(DB.users.some(u=>u.id!==ME.id&&u.pass===h)){toast('Ce mot de passe est déjà utilisé par un autre utilisateur');return;}
+  ME.pass=h;if(ME.admin)DB.settings.pass=h;save();toast('Mot de passe changé ✔');VIEWS.settings();}
+function exportData(){DB.settings.lastBackup=todayStr();save();const b=new Blob([JSON.stringify(DB,null,2)],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download=`zahini-sauvegarde-${todayStr()}.json`;a.click();toast('Sauvegarde téléchargée ✔');}
+function importData(inp){const file=inp.files[0];if(!file)return;const r=new FileReader();
+  r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.events||!d.settings)throw 0;
+    if(!confirm('Remplacer toutes les données actuelles par cette sauvegarde ? (le mot de passe de la sauvegarde sera utilisé)'))return;
+    DB=Object.assign(blank(),d);ensureUsers();save();toast('Données importées ✔');setTimeout(lock,800);}catch(e){alert('Fichier invalide');}};r.readAsText(file);}
+function resetAll(){if(!confirm('Effacer TOUTES les données ? Action irréversible.'))return;if(prompt('Tapez EFFACER pour confirmer')!=='EFFACER')return;
+  localStorage.removeItem(KEY);DB=blank();lock();}
+
+/* ================= UTILISATEURS & DROITS D'ACCÈS ================= */
+// Chaque personne entre avec SON mot de passe : le logiciel la reconnaît grâce à lui.
+const VIEW_ORDER=['dash','events','packs','cal','clients','team','finance','depenses','gear','users','settings'];
+const MODS=[['dash','📊','Tableau de bord'],['events','🎧','Événements'],['packs','📦','Packs'],['cal','📅','Calendrier'],['clients','👥','Clients'],
+  ['team','🧑‍🤝‍🧑','Équipe'],['finance','💰','Finances'],['depenses','💸','Dépenses'],['gear','🔊','Matériel']];
+const RIGHTS=[['edit','✏️','Créer / modifier les réservations','Nouvelle réservation, modifier, affecter l\'équipe, packs, membres'],
+  ['pay','💰','Encaisser les paiements clients','Ajouter des acomptes et des paiements'],
+  ['teamPay','💵','Payer l\'équipe','Marquer les membres de l\'équipe comme payés'],
+  ['money','👁️','Voir les montants','Prix, paiements, bénéfices (sinon affichés ••••)'],
+  ['del','🗑️','Supprimer','Supprimer réservations, clients, dépenses, matériel…']];
+const ALL_MODS=MODS.map(m=>m[0]);
+const PRESETS={
+  associe:{label:'🤝 Associé',desc:'Tout, sauf la gestion des utilisateurs',p:{modules:ALL_MODS,edit:true,pay:true,teamPay:true,money:true,del:true}},
+  secretaire:{label:'📋 Secrétaire',desc:'Réservations, clients, calendrier, encaissements',p:{modules:['dash','events','packs','cal','clients'],edit:true,pay:true,teamPay:false,money:true,del:false}},
+  assistant:{label:'🎧 Assistant / Équipe',desc:'Voit le planning et le matériel, sans les montants',p:{modules:['cal','team','gear'],edit:false,pay:false,teamPay:false,money:false,del:false}},
+  comptable:{label:'🧮 Comptable',desc:'Finances, dépenses, paiements de l\'équipe',p:{modules:['dash','events','team','finance','depenses'],edit:false,pay:true,teamPay:true,money:true,del:false}}
+};
+function ensureUsers(){
+  if(!Array.isArray(DB.users)||!DB.users.length){if(!DB.settings.pass)return;
+    DB.users=[{id:'admin',name:DB.settings.name||'Administrateur',admin:true,pass:DB.settings.pass,active:true}];}
+}
+ensureUsers();
+const can=r=>!!ME&&(ME.admin||!!(ME.perms&&ME.perms[r]));
+function canSee(v){if(!ME)return true;if(v==='settings')return true;if(v==='users')return !!ME.admin;return ME.admin||(ME.perms&&ME.perms.modules||[]).includes(v);}
+function roleLabel(u){if(u.admin)return '👑 Administrateur';
+  for(const k in PRESETS){const p=PRESETS[k].p,q=u.perms||{};
+    if(['edit','pay','teamPay','money','del'].every(r=>!!p[r]===!!q[r])&&p.modules.length===(q.modules||[]).length&&p.modules.every(m=>(q.modules||[]).includes(m)))return PRESETS[k].label;}
+  return '⚙️ Personnalisé';}
+function permSummary(u){if(u.admin)return '<p class="mut">Accès complet à tout le logiciel.</p>';const q=u.perms||{};
+  return `<div class="checks" style="margin-bottom:10px">${MODS.filter(m=>(q.modules||[]).includes(m[0])).map(m=>`<label style="cursor:default">${m[1]} ${m[2]}</label>`).join('')||'<span class="mut">Aucun module</span>'}</div>
+  <div style="display:grid;gap:4px;font-size:13px">${RIGHTS.map(r=>`<div>${q[r[0]]?'✅':'⛔'} ${r[2]}</div>`).join('')}</div>`;}
+function applyPerms(){
+  const b=document.body;
+  b.classList.toggle('no-del',!can('del'));b.classList.toggle('no-editev',!can('edit'));b.classList.toggle('no-pay',!can('pay'));
+  b.classList.toggle('no-teampay',!can('teamPay'));b.classList.toggle('no-money',!can('money'));
+  document.querySelectorAll('nav a[data-v]').forEach(a=>a.style.display=canSee(a.dataset.v)?'':'none');
+  $('#abUser').textContent=ME?'👤 '+ME.name:'';$('#abUser').title=ME?roleLabel(ME):'';
+}
+// actions protégées : si l'utilisateur n'a pas le droit, on bloque
+function guard(fn,perm){const f=window[fn];if(typeof f!=='function')return;window[fn]=function(...a){if(!can(perm)){toast('⛔ Accès refusé');return;}return f.apply(this,a);};}
+[['eventForm','edit'],['saveEvent','edit'],['toggleAssign','edit'],['setStatus','edit'],['packForm','edit'],['savePack','edit'],['memberForm','edit'],['saveMember','edit'],
+ ['addPay','pay'],['toggleStaffPaid','teamPay'],['payAll','teamPay'],
+ ['delEvent','del'],['delPay','del'],['delClient','del'],['delExpense','del'],['delGear','del'],['delPack','del'],['delMember','del'],['delService','del'],['delExpCat','del']
+].forEach(([f,p])=>guard(f,p));
+
+VIEWS.users=()=>{
+  if(!ME||!ME.admin){go('dash');return;}
+  $('#view').innerHTML=`<div class="top"><div><h2>🔐 Utilisateurs</h2><div class="sub">Donnez à chaque personne son propre mot de passe et choisissez ce qu'elle peut voir et faire</div></div>
+  <button class="btn" onclick="userForm()">+ Nouvel utilisateur</button></div>
+  <div class="card" style="margin-bottom:14px;background:linear-gradient(90deg,#8b5cf61a,transparent)"><b>💡 Comment ça marche ?</b>
+    <div class="mut" style="font-size:13px;margin-top:6px">Chaque utilisateur entre avec <b>son propre mot de passe</b> sur l'écran de connexion : le logiciel le reconnaît et n'affiche que ce que vous lui avez autorisé. Le nom de la personne connectée apparaît en haut à droite.</div></div>
+  <div class="grid members">${DB.users.map(u=>{const last=u.lastLogin?new Date(u.lastLogin).toLocaleString(LOC(),{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'Jamais';
+    return `<div class="card mcard ${u.active===false?'off':''}">
+    <div style="display:flex;gap:12px;align-items:center;margin-bottom:12px"><span class="avatar-s lg" style="${u.admin?'background:linear-gradient(135deg,#f59e0b,#ef4444)':''}">${initials(u.name)}</span>
+      <div style="flex:1;min-width:0"><b style="font-size:15px">${esc(u.name)}</b>${u.id===ME.id?' <span class="badge b-termine">vous</span>':''}<div class="mut" style="font-size:12px">${roleLabel(u)}${u.active===false?' · désactivé':''}</div></div>
+      <button class="btn ghost sm" onclick="userForm('${u.id}')">✏️</button></div>
+    ${permSummary(u)}
+    <div class="mut" style="font-size:12px;margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">Dernière connexion : ${last}</div></div>`;}).join('')}</div>`;
+};
+function userForm(id){
+  if(!ME||!ME.admin)return;
+  const u=id?DB.users.find(x=>x.id===id):{active:true,perms:JSON.parse(JSON.stringify(PRESETS.secretaire.p))};
+  const q=u.perms||{modules:[]};
+  openModal(`<h3>${id?'Modifier l\'utilisateur':'Nouvel utilisateur'} <button class="x" onclick="closeModal()">×</button></h3>
+  <form id="uForm" class="form">
+    <div><label>Nom *</label><input name="name" required placeholder="ex : Sara" value="${esc(u.name||'')}"></div>
+    <div><label>${id?'Nouveau mot de passe (laisser vide pour garder l\'actuel)':'Mot de passe *'}</label><input type="text" name="pass" autocomplete="off" placeholder="min. 4 caractères" ${id?'':'required'}></div>
+    ${u.admin?`<div class="full warnbox" style="color:#fcd34d">👑 L'administrateur a toujours accès à tout. Vous pouvez changer son nom et son mot de passe.</div>`:`
+    <div class="full"><label>Profil rapide</label><div class="packpick">${Object.entries(PRESETS).map(([k,p])=>`<div class="pp" data-preset="${k}"><b>${p.label}</b><span>${p.desc}</span></div>`).join('')}</div></div>
+    <div class="full"><label>📂 Pages accessibles</label><div class="checks">${MODS.map(m=>`<label><input type="checkbox" name="mod" value="${m[0]}" ${(q.modules||[]).includes(m[0])?'checked':''}>${m[1]} ${m[2]}</label>`).join('')}</div></div>
+    <div class="full"><label>🔑 Droits</label><div style="display:grid;gap:6px">${RIGHTS.map(r=>`<label class="sp" style="margin:0"><input type="checkbox" name="r_${r[0]}" ${q[r[0]]?'checked':''}><span class="nm"><b>${r[1]} ${r[2]}</b><small>${r[3]}</small></span></label>`).join('')}</div></div>
+    <div class="full checks"><label><input type="checkbox" name="active" ${u.active!==false?'checked':''}>Compte actif (peut se connecter)</label></div>`}
+  </form>
+  <div class="actions">${id&&!u.admin?`<button class="btn bad" onclick="delUser('${id}')">Supprimer</button>`:''}<button class="btn ghost" onclick="closeModal()">Annuler</button><button class="btn" onclick="saveUser('${id||''}')">Enregistrer</button></div>`);
+  const f=$('#uForm');
+  f.querySelectorAll('[data-preset]').forEach(el=>el.onclick=()=>{const p=PRESETS[el.dataset.preset].p;
+    f.querySelectorAll('[data-preset]').forEach(x=>x.classList.remove('on'));el.classList.add('on');
+    f.querySelectorAll('[name=mod]').forEach(cb=>cb.checked=p.modules.includes(cb.value));
+    RIGHTS.forEach(r=>f.querySelector('[name=r_'+r[0]+']').checked=!!p[r[0]]);});
+}
+async function saveUser(id){
+  const f=$('#uForm');if(!f.reportValidity())return;
+  const name=f.name.value.trim(),pw=f.pass.value;
+  if(pw&&pw.length<4){toast('Minimum 4 caractères');return;}
+  let h=null;if(pw){h=await hash(pw);if(DB.users.some(u=>u.id!==id&&u.pass===h)){toast('Ce mot de passe est déjà utilisé par un autre utilisateur');return;}}
+  let u=id?DB.users.find(x=>x.id===id):null;
+  if(!u){u={id:uid(),created:todayStr()};DB.users.push(u);}
+  u.name=name;if(h)u.pass=h;
+  if(u.admin){if(h)DB.settings.pass=h;}
+  else{u.active=f.active.checked;u.perms={modules:[...f.querySelectorAll('[name=mod]:checked')].map(x=>x.value)};RIGHTS.forEach(r=>u.perms[r[0]]=f.querySelector('[name=r_'+r[0]+']').checked);}
+  save();closeModal();toast('Utilisateur enregistré ✔');applyPerms();rerender();
+}
+function delUser(id){const u=DB.users.find(x=>x.id===id);if(!u||u.admin||u.id===ME.id)return;
+  if(!confirm('Supprimer l\'utilisateur « '+u.name+' » ? Il ne pourra plus se connecter.'))return;
+  DB.users=DB.users.filter(x=>x.id!==id);save();closeModal();rerender();}
+
+/* ================= MODAL ================= */
+function openModal(html){$('#modalRoot').innerHTML=`<div class="overlay" onclick="if(event.target===this)closeModal()"><div class="modal">${html}</div></div>`;
+  const f=$('#modalRoot input:not([type=hidden])');if(f&&!f.value)f.focus();}
+function closeModal(){$('#modalRoot').innerHTML='';}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal();});
+
+// démarrage : langue, écran de connexion (ou retour direct après un changement de langue)
+function boot(){
+  applyLang();setupLogin();
+  const rid=sessionStorage.getItem('zahini_relog');sessionStorage.removeItem('zahini_relog');
+  if(rid&&DB.settings.pass){ensureUsers();ME=DB.users.find(u=>u.id===rid&&u.active!==false);if(ME){$('#login').classList.add('hidden');enter();}}
+}
+boot();
+</script>
+<script src="zlic-web.js"></script>
+<script src="licence-ui.js"></script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
