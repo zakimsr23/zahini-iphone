@@ -932,7 +932,7 @@ Serveur / Accueil|نادل / استقبال`;
 const EX={};AR_EXACT.split('\n').forEach(l=>{const i=l.indexOf('|');if(i>0)EX[l.slice(0,i).trim()]=l.slice(i+1).trim();});
 const PHR=AR_PHRASE.split('\n').map(l=>{const i=l.indexOf('|');return[l.slice(0,i).trim(),l.slice(i+1).trim()];}).filter(p=>p[0])
   .sort((a,b)=>b[0].length-a[0].length)
-  .map(([fr,ar])=>[new RegExp('(?<![\\p{L}\\p{N}])'+fr.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','gu'),ar]);
+  .map(([fr,ar])=>[new RegExp('(^|[^\\p{L}\\p{N}])'+fr.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','gu'),(m,p)=>p+ar]);
 function tr(s){
   if(LANG!=='ar'||!s||!/[A-Za-zÀ-ÿ]/.test(s))return s;
   const tt=s.trim();if(EX[tt])return s.replace(tt,EX[tt]);
